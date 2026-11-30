@@ -1,4 +1,4 @@
-﻿using AoC2025;
+﻿using AoC2026;
 
 // See https://aka.ms/new-console-template for more information
 if (args.Length < 1)
@@ -7,7 +7,7 @@ if (args.Length < 1)
     return;
 }
 
-string day = "AoC2025.Day"+args[0];
+string day = "AoC2026.Day"+args[0];
 
 Console.WriteLine("looking for " + day);
 Type? RunnerType = System.Reflection.Assembly.GetExecutingAssembly().GetType(day);

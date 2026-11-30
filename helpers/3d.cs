@@ -1,4 +1,4 @@
-namespace AoC2025;
+namespace AoC2026;
 
 public class Point3D : IEquatable<Point3D>
 {

@@ -2,7 +2,7 @@ using NUnit.Framework;
 using System;
 using System.Linq;
 using System.Collections.Generic;
-namespace AoC2025;
+namespace AoC2026;
 
 class Day0 : Puzzle
 {

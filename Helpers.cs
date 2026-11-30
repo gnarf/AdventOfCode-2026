@@ -1,4 +1,4 @@
-namespace AoC2025;
+namespace AoC2026;
 
 using System.Diagnostics;
 using System.IO;

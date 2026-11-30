@@ -1,6 +1,6 @@
 using NUnit;
 using System.Collections;
-using AoC2025;
+using AoC2026;
 using NUnit.Framework;
 
 public static class Point2DTests

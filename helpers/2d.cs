@@ -1,6 +1,6 @@
 using System.Drawing;
 
-namespace AoC2025;
+namespace AoC2026;
 
 public class Point2D : IEquatable<Point2D>
 {

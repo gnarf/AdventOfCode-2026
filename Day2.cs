@@ -51,7 +51,7 @@ class Day2 : Puzzle
             int total = 0;
             int current = 0;
 
-            var order = new char[] { 'v', 'b', 'g', 'y', 'o', 'r',  };
+            var order = new char[] { 'r', 'v', 'b', 'g', 'y', 'o',  };
             foreach (var c in order)
             {
                 if (counts.ContainsKey(c))

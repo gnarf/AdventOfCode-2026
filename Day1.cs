@@ -6,15 +6,15 @@ namespace AoC2026;
 
 class Day1 : Puzzle
 {
-    private List<int> numbers = new();
+    private List<int> _numbers = new();
     private List<KeyValuePair<int, int>> _count;
 
     public override void Parse(string filename)
     {
         base.Parse(filename);
-        numbers = lines.Select(int.Parse).ToList();
-        numbers.Sort();
-        _count = numbers.CountBy(s => s).ToList();
+        _numbers = lines.Select(int.Parse).ToList();
+        _numbers.Sort();
+        _count = _numbers.CountBy(s => s).ToList();
         _count.Sort((a, b) => a.Value.CompareTo(b.Value));
     }
 

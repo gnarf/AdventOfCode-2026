@@ -9,7 +9,7 @@ using Newtonsoft.Json;
 
 class Day3 : Puzzle
 {
-    public List<Point2D> points = new();
+    public HashSet<Point2D> points = new();
     public Point2D size;
 
     public override void Parse(string filename)
@@ -60,26 +60,23 @@ class Day3 : Puzzle
     public override void Part2()
     {
         int squarecount = 0;
-        var squares = new HashSet<(Point2D, Point2D)>();
-        for (int i = 0; i < points.Count; i++)
+        foreach (var point in points)
         {
-            var point = points[i];
-            for (int i2 = i + 1; i2 < points.Count; i2++)
+            for (long x2 = point.x + 1; x2 <= size.x; x2++)
             {
-                var point2 = points[i2];
-                var diff = point2 - point;
-                var point3 = point + new Point2D(diff.y, -diff.x);
-                var point4 = point2 + new Point2D(diff.y, -diff.x);
-                if (points.Contains(point3) && points.Contains(point4))
+                for (long y2 = point.y ; y2 <= size.y; y2++)
                 {
-                    squares.Add((Point2D.Min(point, point4), diff));
-                    Console.WriteLine($"square {squarecount++}: {point}, {point4}");
+                    var point2 = new Point2D(x2, y2);
+                    var diff = point2 - point;
+                    var diff2 = new Point2D(diff.y, -diff.x);
+                    if (points.Contains(point2) && points.Contains(point2 + diff2) && points.Contains(point + diff2))
+                    {
+                        squarecount++;
+                    }
                 }
             }
         }
-        Console.WriteLine(JsonConvert.SerializeObject(squares));
-        Console.WriteLine(squarecount / 2);
-        Console.WriteLine(squares.Count());
+        Console.WriteLine(squarecount);
         
     }
 }

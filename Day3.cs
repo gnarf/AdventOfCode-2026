@@ -35,18 +35,15 @@ class Day3 : Puzzle
         // Console.WriteLine(JsonConvert.SerializeObject(points));
         foreach (var point in points)
         {
-            if (points.Contains(point))
+            // Console.WriteLine($"scan {point}");
+            for (var x2 = point.x + 1; x2 <= size.x; x2++)
             {
-                // Console.WriteLine($"scan {point}");
-                for (var x2 = point.x + 1; x2 <= size.x; x2++)
+                var diff = new Point2D(x2 - point.x, 0);
+                var diff2 = new Point2D(0, x2 - point.x);
+                if (points.Contains(point + diff) && points.Contains(point+diff2) &&
+                    points.Contains(point + diff + diff2))
                 {
-                    var diff = new Point2D(x2 - point.x, 0);
-                    var diff2 = new Point2D(0, x2 - point.x);
-                    if (points.Contains(point + diff) && points.Contains(point+diff2) &&
-                        points.Contains(point + diff + diff2))
-                    {
-                        squarecount++;
-                    }
+                    squarecount++;
                 }
             }
         }

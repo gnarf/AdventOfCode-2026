@@ -38,10 +38,9 @@ class Day3 : Puzzle
             // Console.WriteLine($"scan {point}");
             for (var x2 = point.x + 1; x2 <= size.x; x2++)
             {
-                var diff = new Point2D(x2 - point.x, 0);
-                var diff2 = new Point2D(0, x2 - point.x);
-                if (points.Contains(point + diff) && points.Contains(point+diff2) &&
-                    points.Contains(point + diff + diff2))
+                var point2 = new Point2D(x2, point.y);
+                var diff2 = (point2 - point).Turn(Turn2D.Clockwise);
+                if (points.Contains(point2) && points.Contains(point2 + diff2) && points.Contains(point + diff2))
                 {
                     squarecount++;
                 }
@@ -61,8 +60,7 @@ class Day3 : Puzzle
                 for (long y2 = point.y ; y2 <= size.y; y2++)
                 {
                     var point2 = new Point2D(x2, y2);
-                    var diff = point2 - point;
-                    var diff2 = new Point2D(diff.y, -diff.x);
+                    var diff2 = (point2 - point).Turn(Turn2D.Clockwise);
                     if (points.Contains(point2) && points.Contains(point2 + diff2) && points.Contains(point + diff2))
                     {
                         squarecount++;

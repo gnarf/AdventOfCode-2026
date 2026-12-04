@@ -33,15 +33,6 @@ class Day4 : Puzzle
         return true;
     }
 
-    bool LooseCheck(ReadOnlySpan<char> spec, ReadOnlySpan<char> line)
-    {
-        for (int i = 0; i < line.Length; i++)
-        {
-            if (line[i] != spec[i % spec.Length] && line[i] != '?' && spec[i % spec.Length] != '?') return false;
-        }
-
-        return true;
-    }
     
     int GetLength(string line, char[] lineChars = null, int i = 0, int minLength = int.MaxValue)
     {
@@ -84,26 +75,37 @@ class Day4 : Puzzle
         Console.WriteLine("Total total: " + total);
     }
 
+
+    bool LooseCheck(ReadOnlySpan<char> spec, ReadOnlySpan<char> line)
+    {
+        for (int i = 0; i < line.Length; i++)
+        {
+            if (line[i] != spec[i % spec.Length] && line[i] != '?' && spec[i % spec.Length] != '?') return false;
+        }
+
+        return true;
+    }    
     public override void Part2()
     {
         var line = string.Join("", lines);
-        Console.WriteLine(line.Length);
-        Console.WriteLine(line);
+        // Console.WriteLine(line.Length);
+        // Console.WriteLine(line);
 
-        for (int i = 1; i < line.Length; i++)
+        for (int i = 1; i <= line.Length; i++)
         {
+            // loop over all the length i segments of the code and test them as barcodes - abort at the first failure
             bool good = true;
-            for (int s = 0; s < line.Length - i; s+= i)
+            for (int s = 0; good && s < line.Length - i; s+= i)
             {
                 if (!LooseCheck(line.AsSpan(s, i), line))
                 {
                     good = false;
-                    break;
                 }
             }
             if (good)
             {
                 Console.WriteLine($"Line {i} seems good for start");
+                return;
             }
         }
         

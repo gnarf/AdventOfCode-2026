@@ -8,16 +8,20 @@ namespace AoC2026;
 
 class Day4 : Puzzle
 {
-    bool LooseCheck(Span<char> spec, ReadOnlySpan<char> line)
+    bool LooseCheck(int length, ReadOnlySpan<char> line)
     {
-        for (int index = spec.Length; index < line.Length; index++)
+        var lineLength = line.Length;
+        for (int position = 0; position < length; position++)
         {
-            if (line[index] == '?') continue;
-            var specIndex = index % spec.Length;
-            if (spec[specIndex] != line[index])
+            var spec = '?';
+            for (int index = position; index < lineLength; index += length)
             {
-                if (spec[specIndex] == '?') spec[specIndex] = line[index];
-                else return false;
+                if (line[index] == '?') continue;
+                if (spec != line[index])
+                {
+                    if (spec == '?') spec = line[index];
+                    else return false;
+                }
             }
         }
         return true;
@@ -25,12 +29,9 @@ class Day4 : Puzzle
     
     int GetLength(string line)
     {
-        char[] buffer = new char[line.Length];
         for (int specLength = 1; specLength <= line.Length; specLength++)
         {
-            line.AsSpan(0, specLength).CopyTo(buffer);
-            var subBuffer = buffer.AsSpan(0, specLength);
-            if (LooseCheck(subBuffer, line))
+            if (LooseCheck(specLength, line))
             {
                 // Console.WriteLine($"{line}:\n{subBuffer} {subBuffer.Length}");
                 return specLength;

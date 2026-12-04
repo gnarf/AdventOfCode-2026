@@ -53,7 +53,7 @@ class Day4 : Puzzle
             var start = toCheck.Dequeue();
 
             if (start.Length > line.Length) continue;
-            Console.WriteLine($"Checking {start.Length} {start}");
+            // Console.WriteLine($"Checking {start.Length} {start}");
             if (start.Length > 0 && Check(start, line)) return start.Length;
             i = start.Length;
             var next = line[start.Length];
@@ -73,16 +73,16 @@ class Day4 : Puzzle
         return line.Length;
     }
 
-    // public override void Part1()
-    // {
-    //     int total = 0;
-    //     foreach (var line in lines)
-    //     {
-    //         Console.WriteLine(line);
-    //         total += GetLength(line);
-    //     }
-    //     Console.WriteLine("Total total: " + total);
-    // }
+    public override void Part1()
+    {
+        int total = 0;
+        foreach (var line in lines)
+        {
+            Console.WriteLine(line);
+            total += GetLength(line);
+        }
+        Console.WriteLine("Total total: " + total);
+    }
 
     public override void Part2()
     {
@@ -92,7 +92,16 @@ class Day4 : Puzzle
 
         for (int i = 1; i < line.Length; i++)
         {
-            if (LooseCheck(line.AsSpan(0, i), line))
+            bool good = true;
+            for (int s = 0; s < line.Length - i; s+= i)
+            {
+                if (!LooseCheck(line.AsSpan(s, i), line))
+                {
+                    good = false;
+                    break;
+                }
+            }
+            if (good)
             {
                 Console.WriteLine($"Line {i} seems good for start");
             }

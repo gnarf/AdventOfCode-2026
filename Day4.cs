@@ -20,10 +20,8 @@ class Day4 : Puzzle
             // check each char at this position when looped until we find one that fails
             for (int index = position; index < barcodeLength; index += specLength)
             {
-                // if the barcode is a ? - we still okay!
-                if (barcode[index] == '?') continue;
-                // if we match we are fine
-                if (spec != barcode[index])
+                // if the barcode is not a ? in this index and the spec does not match the barcode at this index
+                if (barcode[index] != '?' && spec != barcode[index])
                 {
                     // if we don't have a spec color yet, take the color from this index in the barcode
                     if (spec == '?')

@@ -8,49 +8,32 @@ namespace AoC2026;
 
 class Day4 : Puzzle
 {
-    private Dictionary<char, int> colors = new Dictionary<char, int>()
-    {
-        { 'r', 0 },
-        { 'o', 1 },
-        { 'y', 2 },
-        { 'g', 3 },
-        { 'b', 4 },
-        { 'v', 5 },
-    };
-
-    public override void Parse(string filename)
-    {
-        base.Parse(filename);
-    }
-    
-    /// <returns></returns>
     bool LooseCheck(Span<char> spec, ReadOnlySpan<char> line)
     {
-        for (int i = 0; i < line.Length; i++)
+        for (int index = spec.Length; index < line.Length; index++)
         {
-            if (line[i] == '?') continue;
-            var si = i % spec.Length;
-            if (spec[si] != line[i])
+            if (line[index] == '?') continue;
+            var specIndex = index % spec.Length;
+            if (spec[specIndex] != line[index])
             {
-                if (spec[si] == '?') spec[si] = line[i];
+                if (spec[specIndex] == '?') spec[specIndex] = line[index];
                 else return false;
             }
         }
-
         return true;
     }    
     
     int GetLength(string line)
     {
         char[] buffer = new char[line.Length];
-        for (int i = 1; i <= line.Length; i++)
+        for (int specLength = 1; specLength <= line.Length; specLength++)
         {
-            line.AsSpan(0, i).CopyTo(buffer);
-            var subBuffer = buffer.AsSpan(0, i);
+            line.AsSpan(0, specLength).CopyTo(buffer);
+            var subBuffer = buffer.AsSpan(0, specLength);
             if (LooseCheck(subBuffer, line))
             {
                 // Console.WriteLine($"{line}:\n{subBuffer} {subBuffer.Length}");
-                return i;
+                return specLength;
             }
         }
         return line.Length;

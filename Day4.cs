@@ -22,45 +22,37 @@ class Day4 : Puzzle
     {
         base.Parse(filename);
     }
-
-    bool Check(string spec, string line)
+    
+    /// <returns></returns>
+    bool LooseCheck(Span<char> spec, ReadOnlySpan<char> line)
     {
         for (int i = 0; i < line.Length; i++)
         {
-            if (line[i] != spec[i % spec.Length] && line[i] != '?') return false;
+            if (line[i] == '?') continue;
+            var si = i % spec.Length;
+            if (spec[si] != line[i])
+            {
+                if (spec[si] == '?') spec[si] = line[i];
+                else return false;
+            }
         }
 
         return true;
-    }
-
+    }    
     
-    int GetLength(string line, char[] lineChars = null, int i = 0, int minLength = int.MaxValue)
+    int GetLength(string line)
     {
-        var toCheck = new Queue<string>();
-        toCheck.Enqueue("");
-
-        while (toCheck.Count > 0)
+        char[] buffer = new char[line.Length];
+        for (int i = 1; i <= line.Length; i++)
         {
-            var start = toCheck.Dequeue();
-
-            if (start.Length > line.Length) continue;
-            // Console.WriteLine($"Checking {start.Length} {start}");
-            if (start.Length > 0 && Check(start, line)) return start.Length;
-            i = start.Length;
-            var next = line[start.Length];
-            if (next == '?')
+            line.AsSpan(0, i).CopyTo(buffer);
+            var subBuffer = buffer.AsSpan(0, i);
+            if (LooseCheck(subBuffer, line))
             {
-                foreach (var color in colors.Keys)
-                {
-                    toCheck.Enqueue(start + color);
-                }
-            }
-            else 
-            {
-                toCheck.Enqueue(start + next);
+                // Console.WriteLine($"{line}:\n{subBuffer} {subBuffer.Length}");
+                return i;
             }
         }
-
         return line.Length;
     }
 
@@ -69,46 +61,15 @@ class Day4 : Puzzle
         int total = 0;
         foreach (var line in lines)
         {
-            Console.WriteLine(line);
+            // Console.WriteLine(line);
             total += GetLength(line);
         }
         Console.WriteLine("Total total: " + total);
     }
 
-
-    bool LooseCheck(ReadOnlySpan<char> spec, ReadOnlySpan<char> line)
-    {
-        for (int i = 0; i < line.Length; i++)
-        {
-            if (line[i] != spec[i % spec.Length] && line[i] != '?' && spec[i % spec.Length] != '?') return false;
-        }
-
-        return true;
-    }    
     public override void Part2()
     {
         var line = string.Join("", lines);
-        // Console.WriteLine(line.Length);
-        // Console.WriteLine(line);
-
-        for (int i = 1; i <= line.Length; i++)
-        {
-            // loop over all the length i segments of the code and test them as barcodes - abort at the first failure
-            bool good = true;
-            for (int s = 0; good && s < line.Length - i; s+= i)
-            {
-                if (!LooseCheck(line.AsSpan(s, i), line))
-                {
-                    good = false;
-                }
-            }
-            if (good)
-            {
-                Console.WriteLine($"Line {i} seems good for start");
-                return;
-            }
-        }
-        
-        // Console.WriteLine($"Total total: {GetLength(line)}");
+        Console.WriteLine($"{GetLength(line)} seems good for start");
     }
 }

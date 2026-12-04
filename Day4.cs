@@ -8,19 +8,33 @@ namespace AoC2026;
 
 class Day4 : Puzzle
 {
-    bool LooseCheck(int length, ReadOnlySpan<char> line)
+    bool LooseCheck(int specLength, ReadOnlySpan<char> barcode)
     {
-        var lineLength = line.Length;
-        for (int position = 0; position < length; position++)
+        var barcodeLength = barcode.Length;
+        // for each position in the spec
+        for (int position = 0; position < specLength; position++)
         {
+            // start out with a ? until we read the first char
             var spec = '?';
-            for (int index = position; index < lineLength; index += length)
+            
+            // check each char at this position when looped until we find one that fails
+            for (int index = position; index < barcodeLength; index += specLength)
             {
-                if (line[index] == '?') continue;
-                if (spec != line[index])
+                // if the barcode is a ? - we still okay!
+                if (barcode[index] == '?') continue;
+                // if we match we are fine
+                if (spec != barcode[index])
                 {
-                    if (spec == '?') spec = line[index];
-                    else return false;
+                    // if we don't have a spec color yet, take the color from this index in the barcode
+                    if (spec == '?')
+                    {
+                        spec = barcode[index];
+                    }
+                    else
+                    {
+                        // found two different colors needed in this position
+                        return false;
+                    }
                 }
             }
         }

@@ -12,10 +12,7 @@ class Day5 : Puzzle
     public override void Parse(string filename)
     {
         base.Parse(filename);
-        var words = lines[0].Split(' ');
-        
         Buttons.AddRange(words.Select(x => new Button(x)));
-
     }
 
     public class Button
@@ -23,6 +20,7 @@ class Day5 : Puzzle
         public string Name { get; init; }
         public Func<long, long> Action { get; init; }
 
+        private int num1, num2;
         public Button(string word)
         {
             Name = word;
@@ -30,33 +28,45 @@ class Day5 : Puzzle
             word = word[1..^1];
             if (word == "bksp")
             {
-                Action = x => x / 10;
+                Action = Backspace;
             }
             else if (word == "oct")
             {
-                Action = x => long.Parse(Convert.ToString(x, 8));
+                Action = Octal;
             }
             else if (word[0] == '*')
             {
-                Action = x => x * long.Parse(word[1..]);
+                num1 = int.Parse(word[1..]);
+                Action = Times;
             }
             else if (word[0] == '/')
             {
-                Action = x => x / long.Parse(word[1..]);
+                num1 = int.Parse(word[1..]);
+                Action = Divide;
             }
             else if (word.Length == 4 && word[1] == '-' && word[2] == '>')
             {
-                Action = x => long.Parse(x.ToString().Replace(word[0], word[3]));
+                num1 = int.Parse(word[0].ToString());
+                num2 = int.Parse(word[3].ToString());
+                Action = Replace;
             }
-            else if (long.TryParse(word, out var append))
+            else if (int.TryParse(word, out var append))
             {
-                Action = x => x * 10 + append;
+                num1 = append;
+                Action = Add;
             }
             else
             {
                 throw new NotImplementedException($"Button {word} not implemented");
             }
         }
+
+        long Backspace(long i) => i / 10;
+        long Octal(long x) => long.Parse(Convert.ToString(x, 8));
+        long Times(long x) => x * num1;
+        long Divide(long x) => x / num1;
+        long Replace(long x) => long.Parse(x.ToString().Replace(num1.ToString(), num2.ToString()));
+        long Add(long x) => x * 10 + num1;
         
         public override string ToString() => $"{Name}";
     }
@@ -64,10 +74,9 @@ class Day5 : Puzzle
     
     public List<Button> Buttons = new();
 
-    public void CountReach(long value, long depth, long maxDepth, Dictionary<long, long> reachable)
+    public void CountReach(long value, long depth, int maxDepth, Dictionary<long, long> reachable)
     {
-        if (reachable.TryGetValue(value, out var oldDepth) &&
-            (maxDepth == int.MaxValue || oldDepth <= depth))
+        if (reachable.TryGetValue(value, out var oldDepth) && oldDepth <= depth)
         {
             return;
         }
@@ -78,7 +87,7 @@ class Day5 : Puzzle
             {
                 var reach = button.Action(value);
                 if (reach > 9999) continue;
-                Console.WriteLine($"{reach}: {value} {button} {reach}");
+                Console.WriteLine($"{depth}: {value} {button} {reach}");
                 CountReach(button.Action(value), depth + 1, maxDepth, reachable);
             }
         }
@@ -87,16 +96,29 @@ class Day5 : Puzzle
     public override void Part1()
     {
         Dictionary<long, long> reachable = new();
-        CountReach(0, 1, 3, reachable);
+        CountReach(value: 0, depth: 1, maxDepth: 3, reachable: reachable);
         // 7881
         Console.WriteLine($"Part 1: {reachable.Keys.Sum()}");
     }
 
     public override void Part2()
     {
-        Dictionary<long, long> reachable = new();
-        CountReach(0, 1, int.MaxValue, reachable);
-        // 7881
-        Console.WriteLine($"Part 2: {reachable.Keys.Sum()}");
+        HashSet<long> reachable = new();
+
+        void PressEm(long value, HashSet<long> reachable)
+        {
+            if (reachable.Contains(value) || value > 9999) return;
+            reachable.Add(value);
+            foreach (var button in Buttons)
+            {
+                PressEm(button.Action(value), reachable);
+            }
+        }
+        
+        PressEm(0, reachable);
+        
+        Console.WriteLine($"3040 Reachable? {reachable.Contains(3040)}");
+
+        Console.WriteLine($"Part 2: {reachable.Sum()}");
     }
 }

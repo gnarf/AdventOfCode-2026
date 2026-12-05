@@ -76,18 +76,16 @@ class Day5 : Puzzle
 
     public void CountReach(long value, long depth, int maxDepth, Dictionary<long, long> reachable)
     {
-        if (reachable.TryGetValue(value, out var oldDepth) && oldDepth <= depth)
-        {
-            return;
-        }
+        // if we already scanned this at this depth or lower - ignore it.
+        if (reachable.TryGetValue(value, out var oldDepth) && oldDepth <= depth) return;
         reachable[value] = depth;
-        if (depth <= maxDepth)
+        if (depth < maxDepth)
         {
             foreach (var button in Buttons)
             {
                 var reach = button.Action(value);
                 if (reach > 9999) continue;
-                Console.WriteLine($"{depth}: {value} {button} {reach}");
+                // Console.WriteLine($"{depth}: {value} {button} {reach}");
                 CountReach(button.Action(value), depth + 1, maxDepth, reachable);
             }
         }
@@ -96,7 +94,7 @@ class Day5 : Puzzle
     public override void Part1()
     {
         Dictionary<long, long> reachable = new();
-        CountReach(value: 0, depth: 1, maxDepth: 3, reachable: reachable);
+        CountReach(value: 0, depth: 0, maxDepth: 3, reachable: reachable);
         // 7881
         Console.WriteLine($"Part 1: {reachable.Keys.Sum()}");
     }

@@ -104,19 +104,24 @@ class Day5 : Puzzle
     public override void Part2()
     {
         HashSet<long> reachable = new();
-
-        void PressEm(long value, HashSet<long> reachable)
+        
+        // tried rewriting this one as a queue just to see if it was any faster
+        // than the recursive method.  It wasn't.
+        Queue<long> queue = new();
+        queue.Enqueue(0);
+        while (queue.Count > 0)
         {
-            if (reachable.Contains(value) || value > 9999) return;
+            var value = queue.Dequeue();
+            if (reachable.Contains(value) || value > 9999) continue;
             reachable.Add(value);
             foreach (var button in Buttons)
             {
-                PressEm(button.Action(value), reachable);
+                queue.Enqueue(button.Action(value));
             }
         }
         
-        PressEm(0, reachable);
-        
+        // I was curious if the time I solved in (30:40) was a reachable number
+        // on my fancy microwave.  It is!
         Console.WriteLine($"3040 Reachable? {reachable.Contains(3040)}");
 
         Console.WriteLine($"Part 2: {reachable.Sum()}");

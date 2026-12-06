@@ -3,15 +3,17 @@ using System;
 using System.Collections;
 using System.Linq;
 using System.Collections.Generic;
+using System.Runtime.InteropServices.ComTypes;
 using Newtonsoft.Json;
 namespace AoC2026;
 
 class Day6 : Puzzle
 {
 
-    HashSet<(long, long)> Links = new ();
-    Dictionary<long, HashSet<long>> Connections = new ();
-    Dictionary<long, long> DistanceToCorner = new();
+    HashSet<(int, int)> Links = new ();
+    Dictionary<int, List<int>> Connections = new ();
+    Dictionary<int, int> DistanceToCorner = new();
+    private int Center = -1;
     public override void Parse(string filename)
     {
         base.Parse(filename);
@@ -21,8 +23,8 @@ class Day6 : Puzzle
             var part2s = parts[1].Split(',');
             foreach (var l2 in part2s)
             {
-                Links.Add((long.Parse(l2), long.Parse(parts[0])));
-                Links.Add((long.Parse(parts[0]), long.Parse(l2)));
+                Links.Add((int.Parse(l2), int.Parse(parts[0])));
+                Links.Add((int.Parse(parts[0]), int.Parse(l2)));
             }
         }
 
@@ -40,10 +42,10 @@ class Day6 : Puzzle
     public override void Part1()
     {
         var corners = Connections.Where(kv => kv.Value.Count() == 2).Select(kv => kv.Key).ToHashSet();
-
+        // Console.WriteLine($"{corners.Count} corners : {string.Join(", ", corners)}");
         var loop = corners;
-        var counted = new HashSet<long>(loop);
-        var nextLoop = new HashSet<long>();
+        var counted = new HashSet<int>(loop);
+        var nextLoop = new HashSet<int>();
         int distance = 0;
         while (loop.Count > 0)
         {
@@ -58,16 +60,17 @@ class Day6 : Puzzle
             (loop, nextLoop) = (nextLoop, loop);
             nextLoop.Clear();
         }
-        
-        Console.WriteLine($"{DistanceToCorner.First(kv => kv.Value == distance - 1).Key} : {(distance - 1)}");
+
+        Center = DistanceToCorner.First(kv => kv.Value == distance - 1).Key;
+        Console.WriteLine($"{Center} : {(distance - 1)}");
 
         Console.WriteLine();
     }
 
-    public IEnumerable<(long, int)> EmitDistance(long startPoint, int distance = 0, HashSet<long> discovered = null)
+    public IEnumerable<(int, int)> EmitDistance(int startPoint, int distance = 0, HashSet<long> discovered = null)
     {
         discovered ??= new();
-        var queue = new Queue<(long, int)>();
+        var queue = new Queue<(int, int)>();
         queue.Enqueue((startPoint, distance));
         while (queue.Count > 0)
         {
@@ -84,44 +87,72 @@ class Day6 : Puzzle
 
     public override void Part2()
     {
-        // Console.WriteLine(DistanceToCorner[1]); // 47,30 // 13   
-        // Console.WriteLine(DistanceToCorner[2]); // 29,59 // 34
-        // Console.WriteLine(DistanceToCorner[3]); // 56,35 // 17
-        
-        List<Dictionary<long, int>> distanced = new()
-        {
-            new(),
-            new(),
-            new()
-        };
-        
-        for (int x = 1; x <= 3; x++)
-        {
-            distanced[x - 1] = EmitDistance(x).ToDictionary(kv => kv.Item1, kv => kv.Item2);
-            // Console.WriteLine(distanced[x-1][2026]); // ??,??
-        }
+        var corners = Connections.Where(kv => kv.Value.Count() == 2).Select(kv => kv.Key).ToList();
+        Dictionary<int, Point2D> actualGrid = new();
 
-        for (int x = 0; x <= 100; x++)
+        // we know the center point, so lets make that 0,0
+        var queue = new Queue<int>();
+        actualGrid[corners[0]] = Point2D.Zero;
+        actualGrid[Connections[corners[0]][0]] = Point2D.Right;
+        actualGrid[Connections[corners[0]][1]] = Point2D.Down;
+        
+        queue.Enqueue(Connections[corners[0]][0]);
+        queue.Enqueue(Connections[corners[0]][1]);
+        
+        // Console.WriteLine(JsonConvert.SerializeObject(actualGrid));
+        
+        while (queue.Count > 0)
         {
-            for (int y = 0; y <= 100; y++)
+            var pnum =  queue.Dequeue();
+            var point = actualGrid[pnum];
+            // Console.WriteLine($"pnum {pnum}@{point}");
+
+            var neighbor = Connections[pnum].FirstOrDefault(p => !actualGrid.ContainsKey(p) && Connections[p].Any(v => v != pnum && actualGrid.ContainsKey(v)));
+            if (neighbor != 0)
             {
-                var point = new Point2D(x, y);
-
-                if (
-                    point.Manhattan(new(47, 30)) == distanced[0][2026]
-                    && point.Manhattan(new(29, 59)) == distanced[1][2026]
-                    && point.Manhattan(new(56, 35)) == distanced[2][2026]
-                )
+                var neighborAncor = Connections[neighbor].Where(p => p != pnum && actualGrid.ContainsKey(p)).FirstOrDefault();
+                if (neighborAncor == 0) continue;
+                // Console.WriteLine($"-> neighbor {JsonConvert.SerializeObject(neighbor)} anchor {neighborAncor}@{actualGrid[neighborAncor]}");
+                var used = Point2D.Zero;
+                if (point == actualGrid[neighborAncor] + Point2D.Right + Point2D.Up)
                 {
-                    Console.WriteLine($"{x},{y}");
-                    // return;
+                    actualGrid[neighbor] = Point2D.Down + point;
                 }
+                else if (point == actualGrid[neighborAncor] + Point2D.Down + Point2D.Left)
+                {
+                    actualGrid[neighbor] = Point2D.Right + point;
+                }
+                else
+                {
+                    throw new Exception("Panic");
+                }
+                // Console.WriteLine($" -> {neighbor}@{actualGrid[neighbor]}");
+                queue.Enqueue(neighbor);
             }
+            
+            var unknown = Connections[pnum].FirstOrDefault(p => !actualGrid.ContainsKey(p));
+            if (unknown != 0)
+            {
+                var unk = point + (new Point2D[] { Point2D.Right, Point2D.Down }).First(p => !actualGrid.ContainsValue(point + p));
+                // Console.WriteLine($"-> unknown {unknown}@{unk}");
+                actualGrid[unknown] = unk;
+                queue.Enqueue(unknown);
+            }
+
         }
-        // 39,35
-        // 40,36
-        // 43,39
-        // 41,37
-        // kinda cheated, I found a line and tested points until it went, now to figure out why it works
+
+        
+        
+        // numbers calculated by hand using the logs below for now
+        Point2D Transform(Point2D p) => new(60 - p.y, 66 - p.x); 
+        
+        actualGrid = actualGrid.Select(kv => new KeyValuePair<int, Point2D>(kv.Key, Transform(kv.Value)))
+            .ToDictionary(kv => kv.Key, kv => kv.Value);
+        
+        
+        Console.WriteLine($"1: diff {actualGrid[1] - new Point2D(47, 30)}");
+        Console.WriteLine($"2: diff {actualGrid[2] - new Point2D(29, 59)}");
+        Console.WriteLine($"3: diff {actualGrid[3] - new Point2D(56, 35)}");
+        Console.WriteLine($"2026: {actualGrid[2026]}");
     }
 }

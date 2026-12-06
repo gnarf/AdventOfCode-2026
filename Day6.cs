@@ -114,15 +114,15 @@ class Day6 : Puzzle
             var neighbor = Connections[pnum].FirstOrDefault(p => !actualGrid.ContainsKey(p) && Connections[p].Any(v => v != pnum && actualGrid.ContainsKey(v)));
             if (neighbor != 0)
             {
-                var neighborAncor = Connections[neighbor].Where(p => p != pnum && actualGrid.ContainsKey(p)).FirstOrDefault();
-                if (neighborAncor == 0) continue;
+                var neighborsAnchor = Connections[neighbor].Where(p => p != pnum && actualGrid.ContainsKey(p)).FirstOrDefault();
+                if (neighborsAnchor == 0) continue;
                 // Console.WriteLine($"-> neighbor {JsonConvert.SerializeObject(neighbor)} anchor {neighborAncor}@{actualGrid[neighborAncor]}");
                 var used = Point2D.Zero;
-                if (point == actualGrid[neighborAncor] + Point2D.Right + Point2D.Up)
+                if (point == actualGrid[neighborsAnchor] + Point2D.Right + Point2D.Up)
                 {
                     actualGrid[neighbor] = Point2D.Down + point;
                 }
-                else if (point == actualGrid[neighborAncor] + Point2D.Down + Point2D.Left)
+                else if (point == actualGrid[neighborsAnchor] + Point2D.Down + Point2D.Left)
                 {
                     actualGrid[neighbor] = Point2D.Right + point;
                 }
@@ -134,7 +134,7 @@ class Day6 : Puzzle
                 queue.Enqueue(neighbor);
             }
             
-            // there should only be one of these left per point here
+            // there should only be max one of these left per point here
             var unknown = Connections[pnum].FirstOrDefault(p => !actualGrid.ContainsKey(p));
             if (unknown != 0)
             {
@@ -178,10 +178,10 @@ class Day6 : Puzzle
 
         // Console.WriteLine($"{x(new (1, 2))}, {y(new (1, 2))}");
         
-        Point2D Transform(Point2D p) => new(x(p), y(p)); 
+        Point2D trans(Point2D p) => new(x(p), y(p)); 
         
         // transform the whole grid
-        actualGrid = actualGrid.Select(kv => new KeyValuePair<int, Point2D>(kv.Key, Transform(kv.Value)))
+        actualGrid = actualGrid.Select(kv => new KeyValuePair<int, Point2D>(kv.Key, trans(kv.Value)))
             .ToDictionary(kv => kv.Key, kv => kv.Value);
         
         

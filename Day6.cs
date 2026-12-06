@@ -180,9 +180,9 @@ class Day6 : Puzzle
             .ToDictionary(kv => kv.Key, kv => kv.Value);
         
         
-        Console.WriteLine($"1: diff {actualGrid[1] - new Point2D(47, 30)}");
-        Console.WriteLine($"2: diff {actualGrid[2] - new Point2D(29, 59)}");
-        Console.WriteLine($"3: diff {actualGrid[3] - new Point2D(56, 35)}");
+        Console.WriteLine($"1: diff {actualGrid[1] - diffTest1}");
+        Console.WriteLine($"2: diff {actualGrid[2] - diffTest2}");
+        Console.WriteLine($"3: diff {actualGrid[3] - diffTest3}");
         
         Console.WriteLine($"2026: {actualGrid[2026]}");
     }

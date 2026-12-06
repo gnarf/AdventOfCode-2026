@@ -91,15 +91,16 @@ class Day6 : Puzzle
         var corners = Connections.Where(kv => kv.Value.Count() == 2).Select(kv => kv.Key).ToList();
         Dictionary<int, Point2D> actualGrid = new();
 
-        // we know the a corner point, so lets make that 0,0
+        // we know a corner point, so lets make that 0,0
+        var startCorner = corners[0];
         var queue = new Queue<int>();
-        actualGrid[corners[0]] = Point2D.Zero;
+        actualGrid[startCorner] = Point2D.Zero;
         // and assign its two connections arbitrarily a right and down vector
-        actualGrid[Connections[corners[0]][0]] = Point2D.Right;
-        actualGrid[Connections[corners[0]][1]] = Point2D.Down;
+        actualGrid[Connections[startCorner][0]] = Point2D.Right;
+        actualGrid[Connections[startCorner][1]] = Point2D.Down;
         
-        queue.Enqueue(Connections[corners[0]][0]);
-        queue.Enqueue(Connections[corners[0]][1]);
+        queue.Enqueue(Connections[startCorner][0]);
+        queue.Enqueue(Connections[startCorner][1]);
         
         // Console.WriteLine(JsonConvert.SerializeObject(actualGrid));
         
@@ -153,9 +154,9 @@ class Day6 : Puzzle
         var diffTest2 = new Point2D(29, 59);
         var diffTest3 = new Point2D(56, 35);
 
-        var possibleXs = new Func<Point2D, long>[] { p => p.x, p => -p.x, p => p.y, p => -p.y };
+        var possibleOrients = new Func<Point2D, long>[] { p => p.x, p => -p.x, p => p.y, p => -p.y };
 
-        var innerX = possibleXs.First(tx =>
+        var innerX = possibleOrients.First(tx =>
         {
             return tx(actualGrid[1]) - diffTest1.x == tx(actualGrid[2]) - diffTest2.x &&
                    tx(actualGrid[1]) - diffTest1.x == tx(actualGrid[3]) - diffTest3.x;
@@ -163,7 +164,7 @@ class Day6 : Puzzle
         var dx = diffTest1.x - innerX(actualGrid[1]);
         x = p => dx + innerX(p);
 
-        var innerY = possibleXs.First(tx =>
+        var innerY = possibleOrients.First(tx =>
         {
             return tx(actualGrid[1]) - diffTest1.y == tx(actualGrid[2]) - diffTest2.y &&
                    tx(actualGrid[1]) - diffTest1.y == tx(actualGrid[3]) - diffTest3.y;

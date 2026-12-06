@@ -154,14 +154,17 @@ class Day6 : Puzzle
         var diffTest2 = new Point2D(29, 59);
         var diffTest3 = new Point2D(56, 35);
 
+        // for either x or y - the grid points should become axis aligned with +/- x or y of their current position
         var possibleOrients = new Func<Point2D, long>[] { p => p.x, p => -p.x, p => p.y, p => -p.y };
 
+        // figure out which aligns with x
         var innerX = possibleOrients.First(tx =>
         {
             return tx(actualGrid[1]) - diffTest1.x == tx(actualGrid[2]) - diffTest2.x &&
                    tx(actualGrid[1]) - diffTest1.x == tx(actualGrid[3]) - diffTest3.x;
         });
         var dx = diffTest1.x - innerX(actualGrid[1]);
+        // we now know the offset/rotation for x
         x = p => dx + innerX(p);
 
         var innerY = possibleOrients.First(tx =>
@@ -170,12 +173,14 @@ class Day6 : Puzzle
                    tx(actualGrid[1]) - diffTest1.y == tx(actualGrid[3]) - diffTest3.y;
         });
         var dy = diffTest1.y - innerY(actualGrid[1]);
+        // we now know the offset/rotation for y
         y = p => dy + innerY(p);
 
         // Console.WriteLine($"{x(new (1, 2))}, {y(new (1, 2))}");
         
         Point2D Transform(Point2D p) => new(x(p), y(p)); 
         
+        // transform the whole grid
         actualGrid = actualGrid.Select(kv => new KeyValuePair<int, Point2D>(kv.Key, Transform(kv.Value)))
             .ToDictionary(kv => kv.Key, kv => kv.Value);
         

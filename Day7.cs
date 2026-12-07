@@ -2,6 +2,7 @@ using NUnit.Framework;
 using System;
 using System.Linq;
 using System.Collections.Generic;
+using System.Numerics;
 using System.Text;
 using System.Text.RegularExpressions;
 using Newtonsoft.Json;
@@ -310,17 +311,18 @@ class Day7 : Puzzle
                     c.Values[nodeNumbers.Count + 1] = ofs.Dist.y;
                 }
                 constraints.Add(c);
+                // Console.WriteLine(c);
             }
         }
         
         HashSet<LinearConstraint> reduced = new();
         // move along the node values
-        for (int px = 0; px < nodeNumbers.Count; px++)
+        for (int workingColumn = 0; workingColumn < nodeNumbers.Count; workingColumn++)
         {
             // find the highest unused column, and any used column that use this node@px 
-            constraints.Sort(new SortHighestColumn(px));
-            var next = constraints.Where(c => !reduced.Contains(c) && c.Values[px] != 0)
-                .Concat(reduced.Where(c => c.Values[px] != 0)).ToList();
+            constraints.Sort(new SortHighestColumn(workingColumn));
+            var next = constraints.Where(c => !reduced.Contains(c) && c.Values[workingColumn] != 0)
+                .Concat(reduced.Where(c => c.Values[workingColumn] != 0)).ToList();
             // Console.WriteLine($"Next reduction {px} {numberNodes[px].Name} has {next.Count} constraints {next.Intersect(reduced).Count()} already reduced");
             // Console.WriteLine(next[0]);
 
@@ -337,23 +339,20 @@ class Day7 : Puzzle
                 foreach (var constraint in next.Skip(1))
                 {
                     // Console.WriteLine(constraint);
-                    var pivot = first.Values[px];
-                    var working = constraint.Values[px];
-                    if (Math.Abs(pivot) > Math.Abs(working))
+                    var firstValue = first.Values[workingColumn];
+                    var workingValue = constraint.Values[workingColumn];
+                    // scale up the working value 
+                    if (Math.Abs(firstValue) > Math.Abs(workingValue))
                     {
-                        constraint.Multiply(pivot);
-                        working *= pivot;
+                        // I tried divinding out the GCD here, but it broke something and I don't know why
+                        var factor = Math.Abs(firstValue);
+                        // Console.WriteLine($"Testing factors {firstValue} > {workingValue} == {factor}");
+                        constraint.Multiply(factor);
+                        workingValue *= factor;
                     }
 
-                    if (pivot == working)
-                    {
-                        constraint.Add(first * -1);
-                    }
-                    else
-                    {
-                        // Console.WriteLine($"{first}   +\n{constraint}\n test {working} / {pivot}");
-                        constraint.Add(first * (working / -pivot));
-                    }
+                    // Console.WriteLine($"{first}   +\n{constraint}\n test {working} / {pivot}");
+                    constraint.Add(first * (workingValue / -firstValue));
 
                     // Console.WriteLine($"now {constraint}");
                 }
@@ -371,9 +370,15 @@ class Day7 : Puzzle
 
     public record SortHighestColumn(int c) : IComparer<LinearConstraint>
     {
+        // Sort lowest absolute values, with zeros at the end
         public int Compare(LinearConstraint? x, LinearConstraint? y)
         {
-            return Math.Abs(y.Values[c]).CompareTo(Math.Abs(x.Values[c]));
+            var x1 = x.Values[c];
+            var y1 = y.Values[c];
+            if (x1 == y1) return 0;
+            if (x1 == 0) return 1;
+            if (y1 == 0) return -1;
+            return Math.Abs(x.Values[c]).CompareTo(Math.Abs(y.Values[c]));
         }
     }
 

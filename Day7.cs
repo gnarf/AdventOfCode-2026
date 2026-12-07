@@ -321,24 +321,25 @@ class Day7 : Puzzle
         {
             // find an unused row, first, then any used row that use this node in the working column 
             constraints.Sort(new SortHighestColumn(workingColumn));
-            var next = constraints.Where(c => !reduced.Contains(c) && c.Values[workingColumn] != 0)
+            var workingRows = constraints
+                .Where(c => !reduced.Contains(c) && c.Values[workingColumn] != 0)
                 .Concat(reduced.Where(c => c.Values[workingColumn] != 0)).ToList();
             // Console.WriteLine($"Next reduction {px} {numberNodes[px].Name} has {next.Count} constraints {next.Intersect(reduced).Count()} already reduced");
             // Console.WriteLine(next[0]);
 
-            if (next.Count == 1)
+            if (workingRows.Count == 1)
             {
-                reduced.Add(next.First());
+                reduced.Add(workingRows.First());
             }
             
-            if (next.Count > 1)
+            if (workingRows.Count > 1)
             {
-                var first = next.First();
+                var first = workingRows.First();
                 // if we already reduced this first row for a different value, we can't do anything
                 // about it here...
                 if (reduced.Contains(first)) continue;
                 reduced.Add(first);
-                foreach (var constraint in next.Skip(1))
+                foreach (var constraint in workingRows.Skip(1))
                 {
                     // Console.WriteLine(constraint);
                     var firstValue = first.Values[workingColumn];

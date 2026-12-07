@@ -477,6 +477,9 @@ class Day7 : Puzzle
             }
         }
 
+        // really bad attempt at gaussian elimination
+
+        // index all the nodes with "X" at the 0 position
         nodeNumbers.Add(GetNodeData("X"), 0);
         numberNodes.Add(0, GetNodeData("X"));
         hash.Remove(GetNodeData("X"));
@@ -489,6 +492,7 @@ class Day7 : Puzzle
         List<LinearConstraint> constraints = new();
         HashSet<Constraint> hashConstraint = new();
         
+        // load up all the unsolved constraints, and their related nodes into the program
         hash.Clear();        
         queue.Enqueue(GetNodeData("X"));
         while (queue.Count > 0)
@@ -533,12 +537,14 @@ class Day7 : Puzzle
         }
         
         HashSet<LinearConstraint> reduced = new();
+        // move along the node values
         for (int px = 0; px < nodeNumbers.Count; px++)
         {
+            // find the highest unused column, and any used column that use this node@px 
             constraints.Sort(new SortHighestColumn(px));
             var next = constraints.Where(c => !reduced.Contains(c) && c.Values[px] != 0)
                 .Concat(reduced.Where(c => c.Values[px] != 0)).ToList();
-            Console.WriteLine($"Next reduction {px} {numberNodes[px].Name} has {next.Count} constraints");
+            Console.WriteLine($"Next reduction {px} {numberNodes[px].Name} has {next.Count} constraints {next.Intersect(reduced).Count()} already reduced");
             Console.WriteLine(next[0]);
 
             if (next.Count == 1)
@@ -549,6 +555,7 @@ class Day7 : Puzzle
             if (next.Count > 1)
             {
                 var first = next.First();
+                if (reduced.Contains(first)) continue;
                 reduced.Add(first);
                 foreach (var constraint in next.Skip(1))
                 {

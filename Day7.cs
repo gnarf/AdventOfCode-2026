@@ -46,18 +46,6 @@ class Day7 : Puzzle
                 throw new Exception("Unhandled input case: {line}");
             }
         }
-
-        var addedAny = true;
-        while (addedAny)
-        {
-            addedAny = false;
-            foreach (var node in AllNodes.Values)
-            {
-                addedAny = addedAny || node.AdditionalConstraints();
-            }
-        }
-        
-        // Console.WriteLine(JsonConvert.SerializeObject(ExtraData, Formatting.Indented));
     }
 
     public class NodeData
@@ -90,173 +78,6 @@ class Day7 : Puzzle
             Console.WriteLine(this);
             foreach (var constraint in Constraints)
                 Console.WriteLine($"  {constraint.ToString()}");
-        }
-
-        public bool AdditionalConstraints()
-        {
-            return false;
-            bool addedAny = false;
-            var tweens = Constraints.OfType<BetweenNodes>().ToList();
-            foreach (var offs in tweens)
-            {
-                foreach (var offs2 in tweens)
-                {
-                    if (offs2 == offs) continue;
-                    if (offs.Between.Known && offs2.Between.Known)
-                    {
-                        if (offs.Node1 == offs2.Node1 && offs.Node2 != offs2.Node2 &&
-                            !offs.Node2.Constraints.OfType<OffsetNode>().Any(s => s.UsesNodes(offs.Node2,  offs2.Node2)))
-                        {
-                            var r = new OffsetNode(offs2.Node2.Name, offs.Node2.Name, ((offs2.Between.Position * 2) - (offs.Between.Position * 2)));
-                            addedAny = true;
-                            Console.WriteLine($"{offs}\n{offs2}\n known1 -> {r}\n");
-                        }
-                        if (offs.Node1 == offs2.Node2 && offs.Node2 != offs2.Node1 &&
-                            !offs.Node1.Constraints.OfType<OffsetNode>().Any(s => s.UsesNodes(offs.Node2,  offs2.Node1)))
-                        {
-                            var r = new OffsetNode(offs2.Node1.Name, offs.Node2.Name, ((offs2.Between.Position * 2) - (offs.Between.Position * 2)));
-                            addedAny = true;
-                            Console.WriteLine($"{offs}\n{offs2}\n known2 -> {r}\n");
-                        }
-                        if (offs.Node2 == offs2.Node1 && offs.Node1 != offs2.Node2 &&
-                            !offs.Node2.Constraints.OfType<OffsetNode>().Any(s => s.UsesNodes(offs.Node1,  offs2.Node2)))
-                        {
-                            var r = new OffsetNode(offs2.Node2.Name, offs.Node1.Name, ((offs2.Between.Position * 2) - (offs.Between.Position * 2)));
-                            addedAny = true;
-                            Console.WriteLine($"{offs}\n{offs2}\n known3 -> {r}\n");
-                        }
-                        if (offs.Node2 == offs2.Node2 && offs.Node1 != offs2.Node1 &&
-                            !offs.Node1.Constraints.OfType<OffsetNode>().Any(s => s.UsesNodes(offs.Node1,  offs2.Node1)))
-                        {
-                            var r = new OffsetNode(offs2.Node1.Name, offs.Node1.Name, ((offs2.Between.Position * 2) - (offs.Between.Position * 2)));
-                            addedAny = true;
-                            Console.WriteLine($"{offs}\n{offs2}\n known4 -> {r}\n");
-                        }
-                        
-                    }
-                    if (offs.Between == offs2.Between)
-                    {
-                        if (offs.Node1 == offs2.Node1 && offs.Node2 != offs2.Node2 && !(offs.Node2.Known && offs2.Node2.Known) &&
-                            !offs.Node2.Constraints.OfType<OffsetNode>().Any(s => s.UsesNodes(offs.Node2,  offs2.Node2)))
-                        {
-                            var r = new OffsetNode(offs.Node2.Name, offs2.Node2.Name, Point2D.Zero);
-                            addedAny = true;
-                            // Console.WriteLine($"{offs}\n{offs2}\n bt1 -> {r}\n");
-                        }
-                        if (offs.Node2 == offs2.Node2 && offs.Node1 != offs2.Node1 && !(offs.Node1.Known && offs2.Node1.Known) &&
-                            !offs.Node1.Constraints.OfType<OffsetNode>().Any(s => s.UsesNodes(offs.Node1,  offs2.Node1)))
-                        {
-                            var r = new OffsetNode(offs.Node1.Name, offs2.Node1.Name, Point2D.Zero);
-                            addedAny = true;
-                            // Console.WriteLine($"{offs}\n{offs2}\n bt2 -> {r}\n");
-                        }
-                        if (offs.Node1 == offs2.Node2 && offs.Node2 != offs2.Node1 && !(offs.Node2.Known && offs2.Node1.Known) &&
-                            !offs.Node2.Constraints.OfType<OffsetNode>().Any(s => s.UsesNodes(offs.Node2,  offs2.Node1)))
-                        {
-                            var r = new OffsetNode(offs.Node2.Name, offs2.Node1.Name, Point2D.Zero);
-                            addedAny = true;
-                            // Console.WriteLine($"{offs}\n{offs2}\n bt3 -> {r}\n");
-                        }
-                        if (offs.Node2 == offs2.Node1 && offs.Node1 != offs2.Node2 && !(offs.Node1.Known && offs2.Node2.Known) &&
-                            !offs.Node1.Constraints.OfType<OffsetNode>().Any(s => s.UsesNodes(offs.Node1,  offs2.Node2)))
-                        {
-                            var r = new OffsetNode(offs.Node1.Name, offs2.Node2.Name, Point2D.Zero);
-                            addedAny = true;
-                            // Console.WriteLine($"{offs}\n{offs2}\n bt4 -> {r}\n");
-                        }
-                    }
-
-                    if (((offs.Node1 == offs2.Node1 && offs.Node2 == offs2.Node2) || (offs.Node1 == offs2.Node2 && offs.Node2 == offs.Node1)) && !(offs.Between.Known && offs2.Between.Known) &&
-                        offs.Between.Name != offs2.Between.Name && !offs.Between.Constraints.OfType<OffsetNode>().Any(s => s.UsesNodes(offs.Between, offs2.Between)))
-                    {
-                        var r = new OffsetNode(offs.Between.Name, offs2.Between.Name, Point2D.Zero);
-                        addedAny = true;
-                        // Console.WriteLine($"{offs}\n{offs2}\n wacky -> {r}\n");
-                    }
-                }
-            }
-
-            var offsets = Constraints.OfType<OffsetNode>().ToList();
-            foreach (var offs in offsets)
-            {
-                foreach (var tween in tweens)
-                {
-                    if (tween.Between == offs.Start)
-                    {
-                        if (tween.Node1 == offs.Target && !tween.Node2.Constraints.OfType<OffsetNode>().Any(s => s.UsesNodes(tween.Node2, offs.Start)))
-                        {
-                            var r = new OffsetNode(tween.Node2.Name, offs.Start.Name, offs.Dist * -1);
-                            // Console.WriteLine($"{offs}\n{tween}\n tw1 -> {r}");
-                        }
-                        if (tween.Node2 == offs.Target && !tween.Node1.Constraints.OfType<OffsetNode>().Any(s => s.UsesNodes(tween.Node1, offs.Start)))
-                        {
-                            var r = new OffsetNode(tween.Node1.Name, offs.Start.Name, offs.Dist * -1);
-                            // Console.WriteLine($"{offs}\n{tween}\n tw2 -> {r}");
-                        }
-                    }
-
-                    if (tween.Between == offs.Target)
-                    {
-                        if (tween.Node1 == offs.Start && !tween.Node2.Constraints.OfType<OffsetNode>().Any(s => s.UsesNodes(tween.Node2, offs.Target)))
-                        {
-                            var r = new OffsetNode(tween.Node2.Name, offs.Target.Name, offs.Dist * -1);
-                            // Console.WriteLine($"{offs}\n{tween}\n tw3 -> {r}");
-                        }
-                        if (tween.Node2 == offs.Start && !tween.Node1.Constraints.OfType<OffsetNode>().Any(s => s.UsesNodes(tween.Node1, offs.Target)))
-                        {
-                            var r = new OffsetNode(tween.Node1.Name, offs.Start.Name, offs.Dist * -1);
-                            // Console.WriteLine($"{offs}\n{tween}\n tw4 -> {r}");
-                        }
-                    }
-
-                    var tweenNodes = new NodeData[] { tween.Node1, tween.Between, tween.Node2 };
-                    if (tweenNodes.Contains(offs.Target) && tweenNodes.Contains(offs.Start))
-                    {
-                        Console.WriteLine($"{offs}\n{tween}");
-                    }
-                }
-                foreach (var offs2 in offsets)
-                {
-                    if (offs.Start == this && offs2.Start == this && offs.Target != offs2.Target && !offs2.Target
-                            .Constraints.OfType<OffsetNode>()
-                            .Any(o => o.UsesNodes(offs.Target, offs2.Target)))
-                    {
-                        var r = new OffsetNode(offs2.Target.Name, offs.Target.Name, offs2.Dist - offs.Dist);
-                        addedAny = true;
-                        // Console.WriteLine($"{offs}\n{offs2}\n oo1 -> {r}");
-                    }
-
-                    if (offs.Start == this && offs2.Target == this && offs.Target != offs2.Start && !offs2.Start
-                            .Constraints.OfType<OffsetNode>()
-                            .Any(o => o.UsesNodes(offs.Target, offs2.Start)))
-                    {
-                        var r = new OffsetNode(offs.Target.Name, offs2.Start.Name, offs2.Dist + offs.Dist);
-                        addedAny = true;
-                        // Console.WriteLine($"{offs}\n{offs2}\n oo2 -> {r}");
-                    }
-
-                    if (offs.Target == this && offs2.Start == this && offs.Start != offs2.Target && !offs2.Target
-                            .Constraints.OfType<OffsetNode>()
-                            .Any(o => o.UsesNodes(offs.Start, offs2.Target)))
-                    {
-                        var r = new OffsetNode(offs2.Target.Name, offs.Start.Name, offs2.Dist + offs.Dist);
-                        addedAny = true;
-                        // Console.WriteLine($"{offs}\n{offs2}\n oo3 -> {r}");
-                    }
-
-                    if (offs.Target == this && offs2.Target == this && offs.Start != offs2.Start && !offs2.Start
-                            .Constraints.OfType<OffsetNode>()
-                            .Any(o => o.UsesNodes(offs.Start, offs2.Start)))
-                    {
-                        var r = new OffsetNode(offs2.Start.Name, offs.Start.Name, offs2.Dist - offs.Dist);
-                        addedAny = true;
-                        // Console.WriteLine($"{offs}\n{offs2}\n oo4 -> {r}");
-                    }
-
-                }
-            }
-
-            return addedAny;
         }
     }
 
@@ -346,41 +167,6 @@ class Day7 : Puzzle
 
         public override bool Calculate()
         {
-            // if (Dist == Point2D.Zero && Start != Target)
-            // {
-            //     var names = new []{Start.Name, Target.Name}.ToList();
-            //     names.Sort((a, b) =>
-            //     {
-            //         var length = a.Length - b.Length;
-            //         if (length != 0) return length;
-            //         return a.CompareTo(b);
-            //     });
-            //     var better = GetNodeData(names[0]);
-            //     var worse = GetNodeData(names[1]);
-            //     if (worse.Known)
-            //     {
-            //         better.Known = true;
-            //         better.Position = worse.Position;
-            //     }
-            //     better.Constraints.AddRange(worse.Constraints);
-            //     foreach (var c in better.Constraints.OfType<OffsetNode>())
-            //     {
-            //         if (c.Start == worse) c.Start = better;
-            //         if (c.Target == worse) c.Target = better;
-            //     }
-            //     foreach (var c in better.Constraints.OfType<BetweenNodes>())
-            //     {
-            //         if (c.Between == worse) c.Between = better;
-            //         if (c.Node1 == worse) c.Node1 = better;
-            //         if (c.Node2 == worse) c.Node2 = better;
-            //     }
-            //
-            //     AllNodes[worse.Name] = better;
-            //     worse.Name = "FUCKED!!!!";
-            //     // Console.WriteLine($" Replace {names[1]} with {names[0]}");
-            //     return true;
-            // }
-            // Console.WriteLine($"Try Calculate {Name} Offset From {NodeRef}");
             if (Target.Known)
             {
                 Start.Position = Target.Position - Dist;
@@ -405,21 +191,12 @@ class Day7 : Puzzle
 
     public override void Part1()
     {
-        var addedAny = true;
-        while (addedAny)
-        {
-            addedAny = false;
-            SolveLoop();
-            foreach (var node in AllNodes.Values)
-            {
-                addedAny = addedAny || node.AdditionalConstraints();
-            }
-        }
+        SolveSimpleLoop();
         GetNodeData("SHOVEL").Report();
         Console.WriteLine(AllNodes["SHOVEL"].Position);
     }
 
-    private static void SolveLoop()
+    private static void SolveSimpleLoop()
     {
         int countUnknown = int.MaxValue;
         while (countUnknown > 0)
@@ -544,8 +321,8 @@ class Day7 : Puzzle
             constraints.Sort(new SortHighestColumn(px));
             var next = constraints.Where(c => !reduced.Contains(c) && c.Values[px] != 0)
                 .Concat(reduced.Where(c => c.Values[px] != 0)).ToList();
-            Console.WriteLine($"Next reduction {px} {numberNodes[px].Name} has {next.Count} constraints {next.Intersect(reduced).Count()} already reduced");
-            Console.WriteLine(next[0]);
+            // Console.WriteLine($"Next reduction {px} {numberNodes[px].Name} has {next.Count} constraints {next.Intersect(reduced).Count()} already reduced");
+            // Console.WriteLine(next[0]);
 
             if (next.Count == 1)
             {
@@ -559,7 +336,7 @@ class Day7 : Puzzle
                 reduced.Add(first);
                 foreach (var constraint in next.Skip(1))
                 {
-                    Console.WriteLine(constraint);
+                    // Console.WriteLine(constraint);
                     var pivot = first.Values[px];
                     var working = constraint.Values[px];
                     if (Math.Abs(pivot) > Math.Abs(working))
@@ -578,7 +355,7 @@ class Day7 : Puzzle
                         constraint.Add(first * (working / -pivot));
                     }
 
-                    Console.WriteLine($"now {constraint}");
+                    // Console.WriteLine($"now {constraint}");
                 }
             }
 

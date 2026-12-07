@@ -319,7 +319,7 @@ class Day7 : Puzzle
         // move along the node values
         for (int workingColumn = 0; workingColumn < nodeNumbers.Count; workingColumn++)
         {
-            // find the highest unused column, and any used column that use this node@px 
+            // find an unused column, first, then any used column that use this node@px 
             constraints.Sort(new SortHighestColumn(workingColumn));
             var next = constraints.Where(c => !reduced.Contains(c) && c.Values[workingColumn] != 0)
                 .Concat(reduced.Where(c => c.Values[workingColumn] != 0)).ToList();
@@ -334,6 +334,8 @@ class Day7 : Puzzle
             if (next.Count > 1)
             {
                 var first = next.First();
+                // if we already reduced this first row for a different value, we can't do anything
+                // about it here...
                 if (reduced.Contains(first)) continue;
                 reduced.Add(first);
                 foreach (var constraint in next.Skip(1))

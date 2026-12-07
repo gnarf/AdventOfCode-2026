@@ -579,9 +579,9 @@ class Day7 : Puzzle
         
         constraints.Sort(new SortHighestColumn(0));
         Console.WriteLine("Final");
-        var xCons = constraints.First();
-        Console.WriteLine($"X: {xCons.Values[nodeNumbers.Count] / xCons.Values[0]},{xCons.Values[nodeNumbers.Count + 1] / xCons.Values[0]}");
         Console.WriteLine(constraints.First());
+        var xCons = constraints.First();
+        Console.WriteLine($"X = {xCons.Values[nodeNumbers.Count] / xCons.Values[0]},{xCons.Values[nodeNumbers.Count + 1] / xCons.Values[0]}");
                 
     }
 

@@ -319,7 +319,7 @@ class Day7 : Puzzle
         // move along the node values
         for (int workingColumn = 0; workingColumn < nodeNumbers.Count; workingColumn++)
         {
-            // find an unused row, first, then any used row that use this node@px 
+            // find an unused row, first, then any used row that use this node in the working column 
             constraints.Sort(new SortHighestColumn(workingColumn));
             var next = constraints.Where(c => !reduced.Contains(c) && c.Values[workingColumn] != 0)
                 .Concat(reduced.Where(c => c.Values[workingColumn] != 0)).ToList();

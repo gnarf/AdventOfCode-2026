@@ -36,7 +36,7 @@ class Day8 : Puzzle
                 buffer[bufferLen++] = span[x];
             }
 
-            Console.WriteLine($"Size {size} is {buffer.AsSpan(0, bufferLen - size)} {buffer.AsSpan(bufferLen - size,  size)}");
+            // Console.WriteLine($"Size {size} is {buffer.AsSpan(0, bufferLen - size)} {buffer.AsSpan(bufferLen - size,  size)}");
             size++;
         }
         Console.WriteLine(buffer.AsSpan().Slice(Start-1, Length).ToString());
@@ -52,7 +52,11 @@ class Day8 : Puzzle
         {
             n++;
         }
+
+        // Try to debug the math for the actual index to copy this char from
         // Console.WriteLine($"Index {position} ({offset} past seed) is cycle {n} {Triangular(n) + Seed.Length} == [{n + Seed.Length + Triangular(n) - position - 2}]");
+
+        // even with the crazy offset - this still resolves in ~6 or 7 loops, this should be fine???
         return CharAt(n + Seed.Length + Triangular(n) - position - 2);
         return (char)0;
     }

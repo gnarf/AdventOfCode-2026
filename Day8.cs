@@ -42,6 +42,9 @@ class Day8 : Puzzle
         Console.WriteLine(buffer.AsSpan().Slice(Start-1, Length).ToString());
     }
 
+    /// <summary>
+    /// Basically generatedPassword[position] - zero indexed "position"
+    /// </summary>
     public char CharAt(long position)
     {
         if (position < Seed.Length) return Seed[(int)position];
@@ -53,7 +56,8 @@ class Day8 : Puzzle
         // 2x <= n(n+1)
         // 0 <= n*n + n - 2x
         // n = (+-1 + sqrt(1 + 8x))/2 are the zeros -- minus is the one we want
-
+        
+        // offset+1 to go back to 1-indexed to calculate the cycle boundaries correctly 
         var cycle = (long)(Math.Ceiling((-1d + Math.Sqrt(1 + 8 * (offset + 1))) / 2d) );
         // Console.WriteLine($"Test Cycle {cycle}");
         
@@ -63,12 +67,20 @@ class Day8 : Puzzle
         //     cycle++;
         // }
 
-        // Try to debug the math for the actual index to copy this char from
+        // Cycle 3 sources its characters from [(3-1)] with a length of 3 (in reverse ourder)
+        //
+        // Cycle 3 outputs its characters backwards from [Seed.Length + Triangular(cycle) - 1]
+        //                                          to   [Seed.Length + Triangular(cycle) - 1 - cycle]
+        // 
+        // Try to debug the math for the actual index to copy this char from.
         // tested by doing a loop for 0-50 and making sure the right index was selected for each
-        // Console.WriteLine($"Index {position} ({offset} past seed) is cycle {cycle} == [{cycle + Seed.Length + Triangular(cycle) - position - 2}]");
-
+        //
+        // In the end - just looking at the output here and adjusting the formula landed me with this:
+        // Console.WriteLine($"Index {position} ({offset} past seed) is cycle {cycle} == [{cycle + Triangular(cycle) - offset - 2}]");
+        
+        
         // even with the crazy offset - this still resolves in ~6 or 7 loops, this should be fine???
-        return CharAt(cycle + Seed.Length + Triangular(cycle) - position - 2);
+        return CharAt(cycle + Triangular(cycle) - offset - 2);
         return (char)0;
     }
 

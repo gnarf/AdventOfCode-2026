@@ -57,6 +57,7 @@ class Day8 : Puzzle
         var cycle = (long)(Math.Ceiling((-1d + Math.Sqrt(1 + 8 * (offset + 1))) / 2d) );
         // Console.WriteLine($"Test Cycle {cycle}");
         
+        // keeping this old way around to remind me of the crimes I committed to solve this quickly
         // while (offset + 1 > Triangular(cycle))
         // {
         //     cycle++;
@@ -64,7 +65,7 @@ class Day8 : Puzzle
 
         // Try to debug the math for the actual index to copy this char from
         // tested by doing a loop for 0-50 and making sure the right index was selected for each
-        // Console.WriteLine($"Index {position} ({offset} past seed) is cycle {cycle} == [{cycle + Seed.Length + Triangular(cycle) - position - 2}]");
+        Console.WriteLine($"Index {position} ({offset} past seed) is cycle {cycle} == [{cycle + Seed.Length + Triangular(cycle) - position - 2}]");
 
         // even with the crazy offset - this still resolves in ~6 or 7 loops, this should be fine???
         return CharAt(cycle + Seed.Length + Triangular(cycle) - position - 2);

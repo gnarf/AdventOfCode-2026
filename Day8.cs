@@ -79,7 +79,7 @@ class Day8 : Puzzle
         // Console.WriteLine($"Index {position} ({offset} past seed) is cycle {cycle} == [{cycle + Triangular(cycle) - offset - 2}]");
         
         
-        // even with the crazy offset - this still resolves in ~6 or 7 loops, this should be fine???
+        // even with the SECURE_CODE offset - this still resolves in ~6 or 7 recursions, this should be fine???
         return CharAt(cycle + Triangular(cycle) - offset - 2);
         return (char)0;
     }

@@ -81,7 +81,6 @@ class Day8 : Puzzle
         
         // even with the SECURE_CODE offset - this still resolves in ~6 or 7 recursions, this should be fine???
         return CharAt(cycle + Triangular(cycle) - offset - 2);
-        return (char)0;
     }
 
     public long Triangular(long n)

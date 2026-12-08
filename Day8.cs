@@ -47,14 +47,22 @@ class Day8 : Puzzle
         // there is probably an even more mathy way to solve this but it works quick enough to generate 16 chars
         if (position < Seed.Length) return Seed[(int)position];
         var offset = position - Seed.Length;
-        long cycle = 1;
-        while (offset + 1 > Triangular(cycle))
-        {
-            cycle++;
-        }
+        
+        // x <= Triangular Number (n)
+        // x <= n(n+1) / 2
+        // 2x <= n(n+1)
+        // 0 <= n*n + n - 2x
+        // n = (-1 + sqrt(1 + 8x))/2 are the zeros
+        var cycle = (long)(Math.Ceiling((-1d + Math.Sqrt(1 + 8 * (offset + 1))) / 2d) );
+        // Console.WriteLine($"Test Cycle {cycle}");
+        
+        // while (offset + 1 > Triangular(cycle))
+        // {
+        //     cycle++;
+        // }
 
         // Try to debug the math for the actual index to copy this char from - tested by doing a loop for 0-100
-        // Console.WriteLine($"Index {position} ({offset} past seed) is cycle {n} == [{n + Seed.Length + Triangular(n) - position - 2}]");
+        // Console.WriteLine($"Index {position} ({offset} past seed) is cycle {cycle} == [{cycle + Seed.Length + Triangular(cycle) - position - 2}]");
 
         // even with the crazy offset - this still resolves in ~6 or 7 loops, this should be fine???
         return CharAt(cycle + Seed.Length + Triangular(cycle) - position - 2);
@@ -68,6 +76,8 @@ class Day8 : Puzzle
 
     public override void Part2()
     {
+        // test the char algo
+        // for (long x = 0; x < 50; x++) CharAt(x);
         char[] buffer = new char[Length];
         for (long x = 0; x < Length; x++)
         {

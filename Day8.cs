@@ -47,17 +47,17 @@ class Day8 : Puzzle
         // there is probably an even more mathy way to solve this but it works quick enough to generate 16 chars
         if (position < Seed.Length) return Seed[(int)position];
         var offset = position - Seed.Length;
-        long n = 1;
-        while (offset + 1 > Triangular(n))
+        long cycle = 1;
+        while (offset + 1 > Triangular(cycle))
         {
-            n++;
+            cycle++;
         }
 
         // Try to debug the math for the actual index to copy this char from - tested by doing a loop for 0-100
-        // Console.WriteLine($"Index {position} ({offset} past seed) is cycle {n} {Triangular(n) + Seed.Length} == [{n + Seed.Length + Triangular(n) - position - 2}]");
+        // Console.WriteLine($"Index {position} ({offset} past seed) is cycle {n} == [{n + Seed.Length + Triangular(n) - position - 2}]");
 
         // even with the crazy offset - this still resolves in ~6 or 7 loops, this should be fine???
-        return CharAt(n + Seed.Length + Triangular(n) - position - 2);
+        return CharAt(cycle + Seed.Length + Triangular(cycle) - position - 2);
         return (char)0;
     }
 

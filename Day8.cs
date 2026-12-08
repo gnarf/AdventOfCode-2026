@@ -52,7 +52,8 @@ class Day8 : Puzzle
         // x <= n(n+1) / 2
         // 2x <= n(n+1)
         // 0 <= n*n + n - 2x
-        // n = (-1 + sqrt(1 + 8x))/2 are the zeros
+        // n = (+-1 + sqrt(1 + 8x))/2 are the zeros -- minus is the one we want
+
         var cycle = (long)(Math.Ceiling((-1d + Math.Sqrt(1 + 8 * (offset + 1))) / 2d) );
         // Console.WriteLine($"Test Cycle {cycle}");
         

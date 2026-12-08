@@ -44,6 +44,7 @@ class Day8 : Puzzle
 
     public char CharAt(long position)
     {
+        // there is probably an even more mathy way to solve this but it works quick enough to generate 16 chars
         if (position < Seed.Length) return Seed[(int)position];
         var offset = position - Seed.Length;
         long n = 1;

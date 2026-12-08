@@ -62,7 +62,8 @@ class Day8 : Puzzle
         //     cycle++;
         // }
 
-        // Try to debug the math for the actual index to copy this char from - tested by doing a loop for 0-100
+        // Try to debug the math for the actual index to copy this char from
+        // tested by doing a loop for 0-50 and making sure the right index was selected for each
         // Console.WriteLine($"Index {position} ({offset} past seed) is cycle {cycle} == [{cycle + Seed.Length + Triangular(cycle) - position - 2}]");
 
         // even with the crazy offset - this still resolves in ~6 or 7 loops, this should be fine???

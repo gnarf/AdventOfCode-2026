@@ -34,6 +34,7 @@ class Day9 : Puzzle
         'L' => BoardState.UpRight,
         'J' => BoardState.UpLeft,
         '7' => BoardState.DownLeft,
+        // these are all characters to support reading in our own output format
         '░' => BoardState.Unknown ,
         '╳' => BoardState.Broken ,
         '┃' => BoardState.UpDown ,
@@ -89,65 +90,68 @@ class Day9 : Puzzle
         return baseCost * cost;
     }
 
+    HashSet<Point2D> LastPrinted = new();
+    private HashSet<Point2D> NewPrinted = new();
+    
     public void Print(bool format = false)
     {
-        Point2D.PrintGrid(Mainboard.Keys, p =>
+        Point2D.PrintGrid(Mainboard.Keys, CharToPrint );
+        if (format)
+        {
+            File.WriteAllText("input/9.out.txt", Point2D.StringGrid(Mainboard.Keys, CharToPrint ));
+        }
+        Console.WriteLine($"\n=========================================================================\n");
+
+        LastPrinted.Clear();
+        LastPrinted.AddRange(NewPrinted);
+        NewPrinted.Clear();
+    }
+
+    private char CharToPrint(Point2D p)
+    {
+        // highlight 1/10th of the lines for contrast
+        if (Mainboard[p] != BoardState.Unknown)
+        {
+            NewPrinted.Add(p);
+        }
+        if (LastPrinted.Contains(p))
         {
             return Mainboard[p] switch
             {
                 BoardState.Unknown => '░',
                 BoardState.Broken => '╳',
-                BoardState.UpDown => '┃',
-                BoardState.LeftRight => '━',
-                BoardState.DownRight => '┏',
-                BoardState.DownLeft => '┓',
-                BoardState.UpRight => '┗',
-                BoardState.UpLeft => '┛',
+                BoardState.UpDown => '║',
+                BoardState.LeftRight => '═',
+                BoardState.DownRight => '╔',
+                BoardState.DownLeft => '╗',
+                BoardState.UpRight => '╚',
+                BoardState.UpLeft => '╝',
                 _ => throw new Exception($"Invalid board state at {p}"),
             };
-        } );
-        if (format)
-        {
-            File.WriteAllText("input/9.out.txt", Point2D.StringGrid(Mainboard.Keys, p =>
-            {
-                if (MainLine.TryGetValue(p, out var l) && l % 10 == 1)
-                {
-                    return Mainboard[p] switch
-                    {
-                        BoardState.Unknown => '░',
-                        BoardState.Broken => '╳',
-                        BoardState.UpDown => '║',
-                        BoardState.LeftRight => '═',
-                        BoardState.DownRight => '╔',
-                        BoardState.DownLeft => '╗',
-                        BoardState.UpRight => '╚',
-                        BoardState.UpLeft => '╝',
-                        _ => throw new Exception($"Invalid board state at {p}"),
-                    };
-                }
-                return Mainboard[p] switch
-                {
-                    BoardState.Unknown => '░',
-                    BoardState.Broken => '╳',
-                    BoardState.UpDown => '┃',
-                    BoardState.LeftRight => '━',
-                    BoardState.DownRight => '┏',
-                    BoardState.DownLeft => '┓',
-                    BoardState.UpRight => '┗',
-                    BoardState.UpLeft => '┛',
-                    _ => throw new Exception($"Invalid board state at {p}"),
-                };
-            } ));
-            
         }
+
+        return Mainboard[p] switch
+        {
+            BoardState.Unknown => '░',
+            BoardState.Broken => '╳',
+            BoardState.UpDown => '┃',
+            BoardState.LeftRight => '━',
+            BoardState.DownRight => '┏',
+            BoardState.DownLeft => '┓',
+            BoardState.UpRight => '┗',
+            BoardState.UpLeft => '┛',
+            _ => throw new Exception($"Invalid board state at {p}"),
+        };
     }
 
     public override void Part1()
     {
         // try our best to repair the mainboard
+        Print();
 
         SimplePass();
 
+        Print();
         Console.WriteLine($"Sum of Mainboard Cost: {Mainboard.Sum(Cost)}");
     }
 
@@ -187,13 +191,13 @@ class Day9 : Puzzle
 
                 if (requiredAvailable == 2)
                 {
-                    // Console.WriteLine($"{point} must be {state}");
+                    // Console.WriteLine($"2 required - {point} must be {state}");
                     Mainboard[point] = required;
                     AnyRepaired = true;
                 }
                 else if (totalAvailable == 2)
                 {
-                    // Console.WriteLine($"{point} must be {state}");
+                    // Console.WriteLine($"only 2 available - {point} must be {state}");
                     Mainboard[point] = state;
                     AnyRepaired = true;
                 }
@@ -214,6 +218,7 @@ class Day9 : Puzzle
         };
     }
 
+    // Any point we MUST connect to (unconnected wire pointing toward us)
     IEnumerable<Point2D> RequiredConnections(Point2D point)
     {
         if (Mainboard[point] != BoardState.Unknown) throw new Exception($"Invalid board state at {point} for required connections ${Mainboard[point]}");
@@ -224,6 +229,7 @@ class Day9 : Puzzle
         }
     }
 
+    // Any point we can connect to
     IEnumerable<Point2D> PossibleConnections(Point2D point)
     {
         if (Mainboard[point] != BoardState.Unknown) throw new Exception($"Invalid board state at {point} for required connections ${Mainboard[point]}");
@@ -241,7 +247,6 @@ class Day9 : Puzzle
         var line = 0;
         while (line != 1)
         {
-            Print();
             line = FancyPass();
             SimplePass();
         }
@@ -312,7 +317,7 @@ class Day9 : Puzzle
             {
                 var connection = required[0];
                 var lineId = MainLine[connection];
-                Console.WriteLine($"{point} Requires Connection to {connection} => {lineId} {CardinalToState(connection - point)}");
+                // Console.WriteLine($"{point} Requires Connection to {connection} => {lineId} {CardinalToState(connection - point)}");
                 var reallyPossible = possible.Where(p =>
                 {
                     var possibles = RequiredConnections(p).ToArray();
@@ -323,7 +328,7 @@ class Day9 : Puzzle
                     BoardState newState = BoardState.Unknown;
                     newState |= CardinalToState(connection - point);
                     newState |= CardinalToState(reallyPossible[0] - point);
-                    Console.WriteLine($" --- Only one REALLY possible (other closes loop) {reallyPossible[0]} {CardinalToState(reallyPossible[0] - point)} {newState}");
+                    // Console.WriteLine($" --- Only one REALLY possible (other closes loop) {reallyPossible[0]} {CardinalToState(reallyPossible[0] - point)} {newState}");
                     Mainboard[point] = newState;
                     MainLine[point] = lineId;
                     // break;

@@ -146,6 +146,13 @@ class Day9 : Puzzle
     {
         // try our best to repair the mainboard
 
+        SimplePass();
+
+        Console.WriteLine($"Sum of Mainboard Cost: {Mainboard.Sum(Cost)}");
+    }
+
+    private void SimplePass()
+    {
         bool AnyRepaired = true;
         while (AnyRepaired)
         {
@@ -193,8 +200,6 @@ class Day9 : Puzzle
             }
 
         }
-
-        Console.WriteLine($"Sum of Mainboard Cost: {Mainboard.Sum(Cost)}");
     }
 
     private static BoardState CardinalToState(Point2D dir)
@@ -233,9 +238,26 @@ class Day9 : Puzzle
     private Dictionary<Point2D, int> MainLine = new();
     public override void Part2()
     {
+        var line = 0;
+        while (line != 1)
+        {
+            Print();
+            line = FancyPass();
+            SimplePass();
+        }
+
+        Print(true);
+        Console.WriteLine($"Lines: {line}");
+        Console.WriteLine($"Count of Unknown {Mainboard.Values.Count(s => s == BoardState.Unknown)}");
+        Console.WriteLine($"Sum of Mainboard Cost: {Mainboard.Sum(Cost)}");
+    }
+
+    private int FancyPass()
+    {
         var q = new Queue<Point2D>();
         
         int line = 0;
+        MainLine.Clear();
         while (Mainboard.FirstOrDefault(s => 
                    s.Value != BoardState.Unknown && s.Value != BoardState.Broken && !MainLine.ContainsKey(s.Key)) is KeyValuePair<Point2D, BoardState> KV && KV.Value != default)
         {
@@ -309,9 +331,6 @@ class Day9 : Puzzle
             }
         }
 
-        Print(true);
-        Console.WriteLine($"Lines: {line}");
-        Console.WriteLine($"Count of Unknown {Mainboard.Values.Count(s => s == BoardState.Unknown)}");
-        Console.WriteLine($"Sum of Mainboard Cost: {Mainboard.Sum(Cost)}");
+        return line;
     }
 }

@@ -2,6 +2,7 @@ using System.Drawing;
 
 namespace AoC2026;
 
+
 public class Point2D : IEquatable<Point2D>
 {
     public long x { get; init; }
@@ -134,6 +135,14 @@ public class Point2D : IEquatable<Point2D>
         { Facing2D.Right, Right },
         { Facing2D.Down, Down },
         { Facing2D.Left, Left },
+    };
+
+    public static Point2D CharToDirection(char c) => c switch
+    {
+        'U' => Point2D.Up,
+        'D' => Point2D.Down,
+        'L' => Point2D.Left,
+        'R' => Point2D.Right,
     };
 
     public static Turn2D TurnBetween(Point2D Facing1, Point2D Facing2)

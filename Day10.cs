@@ -198,79 +198,6 @@ class Day10 : Puzzle
         Console.WriteLine($"Part 1: {result}");
     }
 
-    long SolveShortestPathCombo(Dictionary<Point2D, BoardState> region)
-    {
-        var set =  new HashSet<long>();
-        var queue = new Queue<Robot[]>();
-        var initialBots = region.Where(kv => kv.Value == BoardState.Robot).Select(kv => new Robot(kv.Key)).ToArray();
-        queue.Enqueue(initialBots);
-        long iterations = 0;
-        int lastCount = 0;
-        while (queue.Count > 0)
-        {
-            var state =  queue.Dequeue();
-            var ps = state.Select(r => r.Position).ToArray();
-            if (iterations++ % 100000 == 0)
-            {
-                TimeCheck($"Iter: {iterations} - {state[0].MoveCount} {queue.Count} {set.Count} (per iter: {(queue.Count - lastCount) / 100000f})");
-                lastCount = queue.Count;
-                // Console.WriteLine(JsonConvert.SerializeObject(state));
-                // PrintRegion(region, state);
-            }
-
-            var possibleMoves = new List<Point2D>();
-            int ShelterCount = 0;
-
-            foreach (var dir in Point2D.FacingToPointVector.Values)
-            {
-                var newState = new Robot[state.Length];
-                state.CopyTo(newState, 0);
-                for (int x = 0; x < state.Length; x++)
-                {
-                    var newPos = newState[x].Position + dir;
-                    if (region.TryGetValue(newPos, out var regionState) && regionState != BoardState.Crystal)
-                    {
-                        newState[x] = state[x].Move(dir);
-                        if (regionState == BoardState.Shelter)
-                        {
-                            ShelterCount++;
-                        }
-                    }
-                    else
-                    {
-                        newState[x] = state[x].Move(Point2D.Zero);
-                    }
-                }
-
-                if (ShelterCount == state.Length)
-                {
-                    return newState[0].MoveCount;
-                }
-                
-                if (!set.Contains(newState.Select(p => p.Position).GetHashCode()))
-                {
-                    queue.Enqueue(newState);
-                    set.Add(newState.Select(p => p.Position).GetHashCode());
-                }
-                
-            }
-        }
-
-        return -1;
-    }
-
-
-    public int CalcGoal(Robot[] robots, int regionNum)
-    {
-        int score = 0;
-        for (int x = 0; x < robots.Length; x++)
-        {
-            score += (int)robots[x].Position.Manhattan(Targets[regionNum][x]);
-        }
-
-        return score;
-    }
-
     Dictionary<Point2D, int> CalcDistFromS(Dictionary<Point2D, BoardState> region)
     {
         Queue<(Point2D, int)> queue = new ();
@@ -304,9 +231,6 @@ class Day10 : Puzzle
     int SolveShortestPathCombo2(Dictionary<Point2D, BoardState> region, int regionNum)
     {
         var h_value_per_point = CalcDistFromS(region);
-        string winner = "";
-        int winnerLength = int.MaxValue;
-
         int h_value(Point2D[] points)
         {
             int total = 0;
@@ -319,7 +243,6 @@ class Day10 : Puzzle
         }
 
         var regionSize = region.Keys.Aggregate(Point2D.Max);
-        Dictionary<long, string> g_value = new ();
         long g_hash(Point2D[] points)
         {
             long hash = 0;
@@ -333,6 +256,7 @@ class Day10 : Puzzle
 
             return hash;
         }
+        Dictionary<long, string> g_value = new ();
         
         
         // shortest direction string to get to this state
@@ -341,84 +265,47 @@ class Day10 : Puzzle
         openSet.Enqueue(robots, int.MaxValue);
         g_value[g_hash(robots)] = "";
         
-        long iter = 0;
-        int shortest = int.MaxValue;
-        int shortScore = int.MaxValue;
-        int lastCount = 0;
-        string shortdir = "";
-        var mark = 100000;
         while (openSet.Count > 0)
         {
-            var positions = openSet.Dequeue();
-            if (iter++ % mark == 1)
-            {
-                int diff = openSet.Count - lastCount;
-                lastCount = openSet.Count;
-                TimeCheck($"{regionNum} Checking {shortest}+{h_value(positions)} < {winnerLength} -- {openSet.Count} {g_value.Count}: {diff} {(float)diff / mark}");
-                shortScore = shortest = int.MaxValue;
-            }
-            var directions = g_value[g_hash(positions)];
-            if (directions.Length + h_value(positions) >= winnerLength)
-            {
-                continue;
-            }
-            if (directions.Length < shortest)
-            {
-                shortdir = directions;
-                shortest = directions.Length;
-            }
-
-            char swap(char d) => d switch
-            {
-                'U' => 'D',
-                'D' => 'U',
-                'L' => 'R',
-                'R' => 'L',
-            };
-
+            var currentState = openSet.Dequeue();
+            var directions = g_value[g_hash(currentState)];
             foreach (var d in "UDLR")
             {
-                // if (directions.Length > 0 && directions[^1] == swap(d)) continue; 
                 var dir =  Point2D.CharToDirection(d);
                 var newPath = directions + d;
-                var state = new Point2D[robots.Length];
-                positions.CopyTo(state, 0);
-
+                var newState = new Point2D[robots.Length];
+                
+                // evolve the current state to the new state
+                currentState.CopyTo(newState, 0);
                 for (int r = 0; r < robots.Length; r++)
                 {
-                    var p = positions[r] + dir;
+                    var p = currentState[r] + dir;
                     if (IsNotCrystal(region, p))
                     {
-                        state[r] = p;
+                        newState[r] = p;
                     }
                 }
 
-                if (!g_value.TryGetValue(g_hash(state), out var prevPath) || prevPath.Length > newPath.Length)
+                if (!g_value.TryGetValue(g_hash(newState), out var prevPath) || prevPath.Length > newPath.Length)
                 {
-                    g_value[g_hash(state)] = newPath;
-                    var f_score = h_value(state) + newPath.Length;
+                    g_value[g_hash(newState)] = newPath;
+                    var f_score = h_value(newState) + newPath.Length;
                     
-                    shortScore = Math.Min(f_score, shortScore);
                     if (f_score == directions.Length + 1)
                     {
-                        if (directions.Length + 1 < winnerLength)
-                        {
-                            winner = directions + d;
-                            winnerLength = winner.Length;
-                            Console.WriteLine($"Found new winner {winnerLength}: {winner}");
-                        }
+                        Console.WriteLine($"Found winner {newPath.Length}: {newPath}");
+                        return newPath.Length;
                     }
                     else
                     {
-                        openSet.Enqueue(state, f_score);
+                        openSet.Enqueue(newState, f_score);
                     }
 
                     // Console.WriteLine($"ShortestPathTo {result} {JsonConvert.SerializeObject(state)}: {directions+d}");
                 }
             }
         }
-        Console.WriteLine($"Final Winner: {winner}");
-        return winnerLength;
+        return -1;
     }
 
     private static bool IsNotCrystal(Dictionary<Point2D, BoardState> region, Point2D d)

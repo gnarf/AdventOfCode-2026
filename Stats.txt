@@ -1,6 +1,7 @@
 https://adventofcode.com/2026/leaderboard/self
 
 Day   -Part 1-   -Part 2-
+ 11   00:18:04   15:09:46 // ~10 hours of sleep and day job
  10   01:59:46   16:22:47 // ~5 hour nap + 2 hour meeting in the middle :P
   9   00:58:57   04:07:31
   8   00:10:17   00:36:45

@@ -141,10 +141,19 @@ class Day11 : Puzzle
         }
 
         public long Count() => ranges.Sum(range => range.Length);
-        public IEnumerable<LongRange> Ranges => ranges;
+
+        public IEnumerable<LongRange> Ranges
+        {
+            get
+            {
+                Compress();
+                return ranges;
+            }
+        }
 
         public IEnumerable<long> Numbers()
         {
+            Compress();
             foreach (var range in ranges)
             {
                 for (long x = range.Min; x <= range.Max; x++)
@@ -152,8 +161,12 @@ class Day11 : Puzzle
             }
         }
 
-        public void Compress()
+        public bool Compressed = true;
+
+        public RangeStorage Compress()
         {
+            if (Compressed) return this;
+            ranges.Sort((a, b) => a.Min.CompareTo(b.Min));
             for (int x = 0; x < ranges.Count-1; x++)
             {
                 if (ranges[x].Max + 1 >= ranges[x+1].Min)
@@ -162,36 +175,40 @@ class Day11 : Puzzle
                     ranges.RemoveAt(x + 1);
                 }
             }
+
+            Compressed = true;
+
+            return this;
         }
         
         public void Add(long value)
         {
-            int index = 0;
-            for (; index < ranges.Count && value > ranges[index].Min; index++)
-            {
-                // if (value == ranges[index].Min - 1)
-                // {
-                //     ranges[index] = new LongRange(ranges[index].Min - 1, ranges[index].Max);
-                //     Compress();
-                //     return;
-                // }
-                //
-                // if (value == ranges[index].Max + 1)
-                // {
-                //     ranges[index] = new LongRange(ranges[index].Min, ranges[index].Max + 1);
-                //     Compress();
-                //     return;
-                // }
-                //
-                // if (index + 1 == ranges.Count || ranges[index+1].Min > value)
-                // {
-                //     ranges.Insert(index + 1, new(value, value));
-                //     Compress();
-                //     return;
-                // }
-            }
-            ranges.Insert(index, new(value, value));
-            Compress();
+            // int index = 0;
+            // for (; index < ranges.Count && value > ranges[index].Min; index++)
+            // {
+            //     // if (value == ranges[index].Min - 1)
+            //     // {
+            //     //     ranges[index] = new LongRange(ranges[index].Min - 1, ranges[index].Max);
+            //     //     Compress();
+            //     //     return;
+            //     // }
+            //     //
+            //     // if (value == ranges[index].Max + 1)
+            //     // {
+            //     //     ranges[index] = new LongRange(ranges[index].Min, ranges[index].Max + 1);
+            //     //     Compress();
+            //     //     return;
+            //     // }
+            //     //
+            //     // if (index + 1 == ranges.Count || ranges[index+1].Min > value)
+            //     // {
+            //     //     ranges.Insert(index + 1, new(value, value));
+            //     //     Compress();
+            //     //     return;
+            //     // }
+            // }
+            ranges.Insert(0, new(value, value));
+            Compressed = false;
         }
 
         public void MergeWith(RangeStorage other)
@@ -200,23 +217,20 @@ class Day11 : Puzzle
             int y = 0;
             for (; x < other.ranges.Count; x++)
             {
-                for (; y < ranges.Count && ranges[y].Max < other.ranges[x].Min && ranges[y].Min < other.ranges[x].Min; y++)
-                {
-                }
                 ranges.Insert(y, other.ranges[x]);
             }
 
-            Compress();
+            Compressed = false;
         }
 
         public void Add(LongRange range)
         {
             int x = 0;
-            for (; x < ranges.Count && ranges[x].Min < range.Min && ranges[x].Max < range.Min; x++)
-            {
-            }
+            // for (; x < ranges.Count && ranges[x].Min < range.Min && ranges[x].Max < range.Min; x++)
+            // {
+            // }
             ranges.Insert(x, range);
-            Compress();
+            Compressed = false;
         }
 
         public override string ToString()

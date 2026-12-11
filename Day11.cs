@@ -233,12 +233,11 @@ class Day11 : Puzzle
         for (int index = Operations.Count - 1; index >= 0; index--)
         {
             nextRange.Clear();
+            Console.WriteLine($"Reversing {targetRange.Count()} numbers over {targetRange.ranges.Count()} ranges.");
+            // Console.WriteLine(targetRange);
             foreach (var range in targetRange.Ranges)
             {
-                foreach (var revRange in ReverseOpOverRange(Operations[index], range).Ranges)
-                {
-                    nextRange.Add(revRange);
-                }
+                ReverseOpOverRange(Operations[index], range, nextRange);
             }
             nextRange.Compress();
             (targetRange, nextRange) = (nextRange, targetRange);
@@ -276,16 +275,15 @@ class Day11 : Puzzle
         if (op is SubOperation sub)
         {
             (min, max) = (sub.Value - min, sub.Value - max);
-            List<long> list = new (){ min, max };
-            return new LongRange(Math.Min(min, max), Math.Max(max, max));
+            return new LongRange(Math.Min(min, max), Math.Max(min, max));
         }
 
         return range;
     }
 
-    public RangeStorage ReverseOpOverRange(Operation op, LongRange range)
+    public RangeStorage ReverseOpOverRange(Operation op, LongRange range, RangeStorage? output = null)
     {
-        RangeStorage output = new();
+        output ??= new();
         var reversedRange = ReverseOpUnconditional(op, range);
         switch(op)
         {

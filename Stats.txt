@@ -1,7 +1,7 @@
 https://adventofcode.com/2026/leaderboard/self
 
 Day   -Part 1-   -Part 2-
- 12   05:48:02   05:48:06
+ 12   05:48:02   05:48:06 // ~1 hour break to hotfix caves of qud
  11   00:18:04   15:09:46 // ~10 hours of sleep and day job
  10   01:59:46   16:22:47 // ~5 hour nap + 2 hour meeting in the middle :P
   9   00:58:57   04:07:31

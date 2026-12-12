@@ -320,7 +320,7 @@ class Day7 : Puzzle
         for (int workingColumn = 0; workingColumn < nodeNumbers.Count; workingColumn++)
         {
             // find an unused row, first, then any used row that use this node in the working column 
-            constraints.Sort(new SortHighestColumn(workingColumn));
+            constraints.Sort(new SortWorkingColumn(workingColumn));
             var workingRows = constraints
                 .Where(c => !reduced.Contains(c) && c.Values[workingColumn] != 0)
                 .Concat(reduced.Where(c => c.Values[workingColumn] != 0)).ToList();
@@ -363,7 +363,7 @@ class Day7 : Puzzle
 
         }
         
-        constraints.Sort(new SortHighestColumn(0));
+        constraints.Sort(new SortWorkingColumn(0));
         Console.WriteLine("Final");
         Console.WriteLine(constraints.First());
         var xCons = constraints.First();
@@ -371,9 +371,9 @@ class Day7 : Puzzle
                 
     }
 
-    public record SortHighestColumn(int c) : IComparer<LinearConstraint>
+    /// Sort lowest absolute values at top, with zeros at the end
+    public record SortWorkingColumn(int c) : IComparer<LinearConstraint>
     {
-        // Sort lowest absolute values, with zeros at the end
         public int Compare(LinearConstraint? x, LinearConstraint? y)
         {
             var x1 = x.Values[c];

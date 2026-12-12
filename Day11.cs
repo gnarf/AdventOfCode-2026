@@ -310,12 +310,18 @@ class Day11 : Puzzle
 
                 if (cond is GTConditional gt)
                 {
+                    // keep the numbers that fail GT from the original
                     hi = long.Min(hi, gt.Value);
+                    
+                    // cut off the reversed numbers that are lower than the GT
                     rlo = long.Max(rlo, gt.Value + 1);
                 }
                 else if (cond is LTConditional lt)
                 {
+                    // keep the only numbers that fail LT from the original
                     lo = long.Max(lo, lt.Value);
+                    
+                    // cut off the reversed numbers that are above our LT
                     rhi = long.Min(rhi, lt.Value - 1);
                 }
                 if (rlo <= rhi)

@@ -136,6 +136,13 @@ public class Point2D : IEquatable<Point2D>
         { Facing2D.Down, Down },
         { Facing2D.Left, Left },
     };
+    public static readonly Dictionary<Facing2D, Facing2D> FacingReverse = new Dictionary<Facing2D, Facing2D>
+    {
+        { Facing2D.Up, Facing2D.Down },
+        { Facing2D.Right, Facing2D.Left },
+        { Facing2D.Down, Facing2D.Up },
+        { Facing2D.Left, Facing2D.Right },
+    };
 
     public static Point2D CharToDirection(char c) => c switch
     {
@@ -220,3 +227,7 @@ public enum Turn2D
     OneEighty = 3
 };
 
+public static class TwoDExtensions
+{
+    public static Facing2D Flip(this Facing2D f) => Point2D.FacingReverse[f];
+}

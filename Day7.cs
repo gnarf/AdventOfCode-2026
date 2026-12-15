@@ -44,7 +44,7 @@ class Day7 : Puzzle
             }
             else
             {
-                throw new Exception("Unhandled input case: {line}");
+                throw new Exception($"Unhandled input case: {line}");
             }
         }
     }
@@ -368,7 +368,9 @@ class Day7 : Puzzle
         Console.WriteLine(constraints.First());
         var xCons = constraints.First();
         Console.WriteLine($"X = {xCons.Values[nodeNumbers.Count] / xCons.Values[0]},{xCons.Values[nodeNumbers.Count + 1] / xCons.Values[0]}");
-                
+        
+        
+        foreach (var r in reduced) Console.WriteLine(r);
     }
 
     /// Sort lowest absolute values at top, with zeros at the end

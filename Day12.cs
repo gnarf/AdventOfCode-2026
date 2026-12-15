@@ -47,19 +47,19 @@ class Day12 : Puzzle
                 if (x.GetType() != y.GetType()) return false;
                 return x.Side == y.Side && x.offsets.SequenceEqual(y.offsets);
             }
-            public static int GetArrayHashCode(long[] array)
-            {
-                if (array == null) return 0;
-
-                var hash = new HashCode();
-                hash.AddBytes(MemoryMarshal.AsBytes(array.AsSpan()));
-                return hash.ToHashCode();
-            }
             
             public int GetHashCode(PathEndpoint obj)
             {
                 return HashCode.Combine((int)obj.Side, GetArrayHashCode(obj.offsets));
             }
+        }
+        public static int GetArrayHashCode(long[] array)
+        {
+            if (array == null) return 0;
+
+            var hash = new HashCode();
+            hash.AddBytes(MemoryMarshal.AsBytes(array.AsSpan()));
+            return hash.ToHashCode();
         }
 
         public static IEqualityComparer<PathEndpoint> SideOffsetsComparer { get; } = new SideOffsetsEqualityComparer();
@@ -74,7 +74,7 @@ class Day12 : Puzzle
 
         public override int GetHashCode()
         {
-            return HashCode.Combine((int)Side, offsets.GetHashCode());
+            return HashCode.Combine((int)Side, GetArrayHashCode(offsets));
         }
 
         public PathEndpoint Flip() => new(Side.Flip(), offsets);

@@ -90,8 +90,9 @@ class Day8 : Puzzle
 
     public override void Part2()
     {
-        // test the char algo
+        // test the char algo's WriteLine output to make sure the indexes are correctly calculated
         // for (long x = 0; x < 50; x++) CharAt(x);
+        
         char[] buffer = new char[Length];
         for (long x = 0; x < Length; x++)
         {

@@ -50,8 +50,9 @@ class Day8 : Puzzle
         if (position < Seed.Length) return Seed[(int)position];
         var offset = position - Seed.Length;
         
-        // when I first submitted, I hadn't figured this out yet...
-        // x <= Triangular Number (n)
+        // Reverse calculate the cycle number of the chuck at the offset index:
+        // when I first submitted, I hadn't figured this out yet... Invert the triangular number formula
+        // x <= Triangular(n)
         // x <= n(n+1) / 2
         // 2x <= n(n+1)
         // 0 <= n*n + n - 2x

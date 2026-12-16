@@ -183,46 +183,10 @@ class Day11 : Puzzle
         
         public void Add(long value)
         {
-            // int index = 0;
-            // for (; index < ranges.Count && value > ranges[index].Min; index++)
-            // {
-            //     // if (value == ranges[index].Min - 1)
-            //     // {
-            //     //     ranges[index] = new LongRange(ranges[index].Min - 1, ranges[index].Max);
-            //     //     Compress();
-            //     //     return;
-            //     // }
-            //     //
-            //     // if (value == ranges[index].Max + 1)
-            //     // {
-            //     //     ranges[index] = new LongRange(ranges[index].Min, ranges[index].Max + 1);
-            //     //     Compress();
-            //     //     return;
-            //     // }
-            //     //
-            //     // if (index + 1 == ranges.Count || ranges[index+1].Min > value)
-            //     // {
-            //     //     ranges.Insert(index + 1, new(value, value));
-            //     //     Compress();
-            //     //     return;
-            //     // }
-            // }
             ranges.Insert(0, new(value, value));
             Compressed = false;
         }
-
-        public void MergeWith(RangeStorage other)
-        {
-            int x = 0;
-            int y = 0;
-            for (; x < other.ranges.Count; x++)
-            {
-                ranges.Insert(y, other.ranges[x]);
-            }
-
-            Compressed = false;
-        }
-
+        
         public void Add(LongRange range)
         {
             int x = 0;

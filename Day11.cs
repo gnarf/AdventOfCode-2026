@@ -267,7 +267,9 @@ class Day11 : Puzzle
                 output.Add(reversedRange);
                 return output;
             case {Condition: Conditional cond}:
+                // numbers that won't be modified
                 var (passMin, passMax) = range;
+                // numbers that will be modified
                 var (revMin, revMax) = reversedRange;
 
                 if (cond is GTConditional gt)

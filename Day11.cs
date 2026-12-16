@@ -218,6 +218,7 @@ class Day11 : Puzzle
                 ReverseOpOverRange(Operations[index], range, nextRange);
             }
             nextRange.Compress();
+            // swap buffers for the range
             (targetRange, nextRange) = (nextRange, targetRange);
             TimeCheck($"{index}: {targetRange.Count()}");
         }

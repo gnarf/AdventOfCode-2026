@@ -324,11 +324,12 @@ class Day11 : Puzzle
                     // cut off the reversed numbers that are above our LT
                     revMax = long.Min(revMax, lt.Value - 1);
                 }
+                
+                // add either or both ranges if they have any numbers in them
                 if (revMin <= revMax)
                 {
                     output.Add(new LongRange(revMin, revMax));
                 }
-
                 if (passMin <= passMax)
                 {
                     output.Add(new LongRange(passMin, passMax));

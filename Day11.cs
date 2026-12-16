@@ -167,12 +167,16 @@ class Day11 : Puzzle
         {
             if (Compressed) return this;
             ranges.Sort((a, b) => a.Min.CompareTo(b.Min));
-            for (int x = 0; x < ranges.Count-1; x++)
+            for (int x = 0; x < ranges.Count-1;) // no x++
             {
                 if (ranges[x].Max + 1 >= ranges[x+1].Min)
                 {
                     ranges[x] = new(Math.Min(ranges[x].Min, ranges[x+1].Min), Math.Max(ranges[x+1].Max, ranges[x].Max));
                     ranges.RemoveAt(x + 1);
+                }
+                else
+                {
+                    x++; // only move to next when done compressing.
                 }
             }
 

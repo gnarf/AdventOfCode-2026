@@ -243,20 +243,18 @@ class Day11 : Puzzle
     private static LongRange ReverseOpUnconditional(Operation op, LongRange range)
     {
         var (min, max) = (range.Min, range.Max);
-        if (op is AddOperation add)
+        switch (op)
         {
-            min -= add.Value;
-            max -= add.Value;
-            return new LongRange(min, max);
+            case AddOperation add:
+                min -= add.Value;
+                max -= add.Value;
+                return new LongRange(min, max);
+            case SubOperation sub:
+                (min, max) = (sub.Value - min, sub.Value - max);
+                return new LongRange(Math.Min(min, max), Math.Max(min, max));
+            default:
+                throw new Exception("Unknown operation");
         }
-        
-        if (op is SubOperation sub)
-        {
-            (min, max) = (sub.Value - min, sub.Value - max);
-            return new LongRange(Math.Min(min, max), Math.Max(min, max));
-        }
-
-        return range;
     }
 
     public RangeStorage ReverseOpOverRange(Operation op, LongRange range, RangeStorage? output = null)

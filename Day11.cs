@@ -393,6 +393,10 @@ class Day11 : Puzzle
     }
     
     
+    /// <summary>
+    /// Compare the output of doing the range based "optimized" solution to the expected
+    /// values of doing each number in the given range individually (known to be accurate).
+    /// </summary>
     private (RangeStorage lameway, RangeStorage funway) ReverseRangeLogicTest(LongRange testRange, Operation op)
     {
         Conditional? condition = op.Condition;

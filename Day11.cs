@@ -305,33 +305,33 @@ class Day11 : Puzzle
                 output.Add(reversedRange);
                 return output;
             case {Condition: Conditional cond}:
-                var (lo, hi) = range;
-                var (rlo, rhi) = reversedRange;
+                var (passMin, passMax) = range;
+                var (revMin, revMax) = reversedRange;
 
                 if (cond is GTConditional gt)
                 {
                     // keep the numbers that fail GT from the original
-                    hi = long.Min(hi, gt.Value);
+                    passMax = long.Min(passMax, gt.Value);
                     
                     // cut off the reversed numbers that are lower than the GT
-                    rlo = long.Max(rlo, gt.Value + 1);
+                    revMin = long.Max(revMin, gt.Value + 1);
                 }
                 else if (cond is LTConditional lt)
                 {
                     // keep the only numbers that fail LT from the original
-                    lo = long.Max(lo, lt.Value);
+                    passMin = long.Max(passMin, lt.Value);
                     
                     // cut off the reversed numbers that are above our LT
-                    rhi = long.Min(rhi, lt.Value - 1);
+                    revMax = long.Min(revMax, lt.Value - 1);
                 }
-                if (rlo <= rhi)
+                if (revMin <= revMax)
                 {
-                    output.Add(new LongRange(rlo, rhi));
+                    output.Add(new LongRange(revMin, revMax));
                 }
 
-                if (lo <= hi)
+                if (passMin <= passMax)
                 {
-                    output.Add(new LongRange(lo, hi));
+                    output.Add(new LongRange(passMin, passMax));
                 }
                 return output;
         }

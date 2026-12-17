@@ -192,7 +192,7 @@ class Day7 : Puzzle
 
     public override void Part1()
     {
-        SolveSimpleLoop();
+        // SolveSimpleLoop();
         GetNodeData("SHOVEL").Report();
         Console.WriteLine(AllNodes["SHOVEL"].Position);
     }
@@ -314,6 +314,8 @@ class Day7 : Puzzle
                 // Console.WriteLine(c);
             }
         }
+
+        Console.WriteLine(hash.Count);
         
         HashSet<LinearConstraint> reduced = new();
         // move along the node values
@@ -370,7 +372,7 @@ class Day7 : Puzzle
         Console.WriteLine($"X = {xCons.Values[nodeNumbers.Count] / xCons.Values[0]},{xCons.Values[nodeNumbers.Count + 1] / xCons.Values[0]}");
         
         
-        foreach (var r in reduced) Console.WriteLine(r);
+        // foreach (var r in reduced) Console.WriteLine(r);
     }
 
     /// Sort lowest absolute values at top, with zeros at the end

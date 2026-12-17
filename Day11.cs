@@ -215,7 +215,7 @@ class Day11 : Puzzle
         for (int index = Operations.Count - 1; index >= 0; index--)
         {
             nextRange.Clear();
-            Console.WriteLine($"Reversing {targetRange.Count()} numbers over {targetRange.ranges.Count()} ranges.");
+            Console.WriteLine($"Line {index}: Reversing {targetRange.Count()} numbers over {targetRange.ranges.Count()} ranges.");
             // Console.WriteLine(targetRange);
             foreach (var range in targetRange.Ranges)
             {
